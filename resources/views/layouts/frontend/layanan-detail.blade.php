@@ -35,6 +35,18 @@
           'Pengelola Program Kesehatan Masyarakat & Instansi Pemerintah',
         ];
 
+  $konsentrasiItems = !empty($layanan->konsentrasi)
+      ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', strip_tags(html_entity_decode($layanan->konsentrasi))))))
+      : [];
+
+  $profilLulusanItems = !empty($layanan->profil_lulusan)
+      ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', strip_tags(html_entity_decode($layanan->profil_lulusan))))))
+      : [
+          'Memiliki kompetensi akademik dan keterampilan praktis sesuai standar nasional pendidikan tinggi kesehatan.',
+          'Mampu menganalisis permasalahan kesehatan secara ilmiah serta merancang solusi berbasis bukti (evidence-based).',
+          'Menjunjung tinggi etika profesi, integritas, dan jiwa kepemimpinan dalam pelayanan masyarakat.',
+        ];
+
   $romawi = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII'];
 @endphp
 
@@ -196,6 +208,10 @@
     color: #ffffff;
     box-shadow: 0 6px 14px rgba(0,0,0,0.12);
   }
+  .prodi-page-wrap .table-kurikulum thead th {
+    background: var(--uis-purple-dark, #652c80) !important;
+    color: #ffffff !important;
+  }
   .prodi-fade-in {
     animation: prodiFadeSlide 0.25s ease both;
   }
@@ -354,6 +370,21 @@
               </ul>
             </div>
           </div>
+
+          <!-- Profil Lulusan & Capaian Pembelajaran -->
+          <div class="mt-4 pt-3 border-top">
+            <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+              <i class="bi bi-mortarboard-fill" style="color: var(--uis-purple, #823ca2);"></i> Profil Lulusan & Capaian Pembelajaran
+            </h6>
+            <div class="d-flex flex-column gap-2">
+              @foreach($profilLulusanItems as $pl)
+                <div class="d-flex align-items-start gap-2 p-2 px-3 rounded-3" style="background: #faf5fc; border: 1px solid rgba(130, 60, 162, 0.14); font-size: 13.5px; line-height: 1.65;">
+                  <i class="bi bi-check2-circle mt-1 flex-shrink-0" style="color: var(--uis-purple, #823ca2);"></i>
+                  <span class="text-dark">{{ $pl }}</span>
+                </div>
+              @endforeach
+            </div>
+          </div>
         </div>
       </div>
 
@@ -371,6 +402,11 @@
               </div>
               @if(!empty($layanan->akreditasi_sk))
                 <small class="text-muted d-block mt-1">{{ $layanan->akreditasi_sk }}</small>
+              @endif
+              @if(!empty($layanan->akreditasi_link))
+                <a href="{{ $layanan->akreditasi_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm mt-2 rounded-pill px-3 fw-semibold text-white" style="background: var(--uis-yellow, #ff9c00); font-size: 11.5px;">
+                  <i class="bi bi-file-earmark-arrow-down me-1"></i> Unduh Sertifikat
+                </a>
               @endif
             </div>
           </div>
@@ -400,6 +436,23 @@
             </ul>
           </div>
 
+          @if(!empty($konsentrasiItems))
+          <!-- Konsentrasi / Peminatan -->
+          <div class="border-top pt-3">
+            <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
+              <i class="bi bi-diagram-3-fill" style="color: var(--uis-purple, #823ca2);"></i> Konsentrasi / Peminatan
+            </h6>
+            <ul class="list-unstyled mb-0 small d-flex flex-column gap-2">
+              @foreach($konsentrasiItems as $kons)
+                <li class="d-flex align-items-start gap-2 text-muted">
+                  <i class="bi bi-dot fs-5 lh-1 flex-shrink-0" style="color: var(--uis-purple, #823ca2);"></i>
+                  <span>{{ $kons }}</span>
+                </li>
+              @endforeach
+            </ul>
+          </div>
+          @endif
+
           <!-- Peluang Karir -->
           <div class="border-top pt-3">
             <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
@@ -420,9 +473,19 @@
             <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
               <i class="bi bi-envelope-paper-fill" style="color: var(--uis-purple, #823ca2);"></i> Informasi Pendaftaran
             </h6>
-            <p class="small text-muted mb-3">
+            <p class="small text-muted mb-2">
               {{ $layanan->info_kontak_deskripsi ?: 'Dapatkan informasi lengkap mengenai pendaftaran mahasiswa baru, jadwal seleksi, dan program beasiswa FIKES.' }}
             </p>
+            @if(!empty($layanan->kontak_email) || !empty($layanan->kontak_telepon))
+              <div class="small text-muted mb-3 d-flex flex-column gap-1">
+                @if(!empty($layanan->kontak_email))
+                  <div><i class="bi bi-envelope me-1" style="color: var(--uis-purple, #823ca2);"></i> {{ $layanan->kontak_email }}</div>
+                @endif
+                @if(!empty($layanan->kontak_telepon))
+                  <div><i class="bi bi-telephone me-1" style="color: var(--uis-purple, #823ca2);"></i> {{ $layanan->kontak_telepon }}</div>
+                @endif
+              </div>
+            @endif
             <a href="{{ $layanan->link_pendaftaran ?: route('homepage.kontak') }}"
                @if(!empty($layanan->link_pendaftaran) && str_starts_with($layanan->link_pendaftaran, 'http')) target="_blank" rel="noopener noreferrer" @endif
                class="btn btn-sm w-100 rounded-pill fw-bold text-white py-2" style="background: var(--uis-purple, #823ca2);">
@@ -450,7 +513,7 @@
             <h5 class="fw-bold text-dark mb-2" style="font-size: 17px;">
               {{ $layanan->cta_judul ?: 'Tertarik Bergabung Bersama Kami?' }}
             </h5>
-            <p class="small text-muted mb-3">Mulai langkah karir kesehatan profesional Anda di Fakultas Ilmu Kesehatan.</p>
+            <p class="small text-muted mb-3">{{ $layanan->cta_deskripsi ?: 'Mulai langkah karir kesehatan profesional Anda di Fakultas Ilmu Kesehatan.' }}</p>
             <div>
               <a href="{{ $layanan->cta_button_url ?: route('homepage.kontak') }}"
                  @if(!empty($layanan->cta_button_url) && str_starts_with($layanan->cta_button_url, 'http')) target="_blank" rel="noopener noreferrer" @endif

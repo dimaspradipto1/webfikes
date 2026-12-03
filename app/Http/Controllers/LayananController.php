@@ -119,13 +119,15 @@ class LayananController extends Controller
         $layananKami = ! empty($layanan->layanan_kami) ? $layanan->layanan_kami : Layanan::defaultLayananKami();
         $keunggulanStrip = ! empty($layanan->keunggulan_strip) ? $layanan->keunggulan_strip : Layanan::defaultKeunggulanStrip();
         $fasilitasItems = ! empty($layanan->fasilitas_items) ? $layanan->fasilitas_items : Layanan::defaultFasilitasItems();
-        $jumlahKurikulum = $layanan->kurikulums()->where('is_active', true)->count();
+        $prodiCourses = $layanan->kurikulums()->where('is_active', true)->orderBy('semester')->orderBy('urutan')->get();
+        $jumlahKurikulum = $prodiCourses->count();
 
         return view('pages.layanan.edit-detail', compact(
             'layanan',
             'layananKami',
             'keunggulanStrip',
             'fasilitasItems',
+            'prodiCourses',
             'jumlahKurikulum'
         ));
     }
@@ -144,15 +146,21 @@ class LayananController extends Controller
             'visi' => ['nullable', 'string'],
             'misi' => ['nullable', 'string'],
             'tujuan' => ['nullable', 'string'],
+            'profil_lulusan' => ['nullable', 'string'],
             'akreditasi_status' => ['nullable', 'string', 'max:255'],
             'akreditasi_sk' => ['nullable', 'string', 'max:255'],
+            'akreditasi_link' => ['nullable', 'string', 'max:500'],
             'jenjang' => ['nullable', 'string', 'max:100'],
             'gelar' => ['nullable', 'string', 'max:100'],
             'masa_studi' => ['nullable', 'string', 'max:100'],
+            'konsentrasi' => ['nullable', 'string'],
             'peluang_karir' => ['nullable', 'string'],
             'info_kontak_deskripsi' => ['nullable', 'string'],
+            'kontak_email' => ['nullable', 'string', 'max:150'],
+            'kontak_telepon' => ['nullable', 'string', 'max:100'],
             'link_pendaftaran' => ['nullable', 'string', 'max:500'],
             'cta_judul' => ['nullable', 'string', 'max:255'],
+            'cta_deskripsi' => ['nullable', 'string'],
             'cta_button_text' => ['nullable', 'string', 'max:100'],
             'cta_button_url' => ['nullable', 'string', 'max:500'],
             'fasilitas_judul' => ['nullable', 'string', 'max:255'],

@@ -194,6 +194,10 @@
                             <label class="form-label fw-semibold">Tujuan Program Studi <small class="text-muted">(pisahkan tiap poin dengan Enter)</small></label>
                             <textarea name="tujuan" rows="6" class="form-control" placeholder="Poin tujuan 1&#10;Poin tujuan 2&#10;Poin tujuan 3">{{ old('tujuan', $layanan->tujuan) }}</textarea>
                         </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Profil Lulusan & Capaian Pembelajaran <small class="text-muted">(tampil di bawah tab Visi/Misi/Tujuan — pisahkan poin dengan Enter)</small></label>
+                            <textarea name="profil_lulusan" rows="4" class="form-control" placeholder="Mampu menganalisis dan menyelesaikan permasalahan kesehatan secara ilmiah dan profesional.&#10;Memiliki integritas, etika profesi, dan jiwa kepemimpinan di bidang kesehatan.">{{ old('profil_lulusan', $layanan->profil_lulusan) }}</textarea>
+                        </div>
                     </div>
                 </div>
 
@@ -201,13 +205,17 @@
                 <div class="tab-pane fade" id="tab-info" role="tabpanel">
                     <h6 class="fw-bold text-primary mb-3"><i class="bi bi-patch-check-fill me-1"></i> Sidebar Kanan: Akreditasi & Informasi Program Studi</h6>
                     <div class="row g-3 mb-4">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="form-label fw-semibold">Status / Peringkat Akreditasi</label>
                             <input type="text" name="akreditasi_status" class="form-control" value="{{ old('akreditasi_status', $layanan->akreditasi_status ?? 'Baik Sekali (LAM-PTKes)') }}" placeholder="Contoh: Unggul / Baik Sekali">
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="form-label fw-semibold">Nomor SK & Masa Berlaku Akreditasi</label>
-                            <input type="text" name="akreditasi_sk" class="form-control" value="{{ old('akreditasi_sk', $layanan->akreditasi_sk) }}" placeholder="Contoh: SK LAM-PTKes No. 0123/LAM-PTKes/2025">
+                            <input type="text" name="akreditasi_sk" class="form-control" value="{{ old('akreditasi_sk', $layanan->akreditasi_sk) }}" placeholder="Contoh: SK LAM-PTKes No. 0123/2025">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Link Download Sertifikat Akreditasi</label>
+                            <input type="text" name="akreditasi_link" class="form-control" value="{{ old('akreditasi_link', $layanan->akreditasi_link) }}" placeholder="https://... (opsional)">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Jenjang Pendidikan</label>
@@ -222,14 +230,28 @@
                             <input type="text" name="masa_studi" class="form-control" value="{{ old('masa_studi', $layanan->masa_studi ?? '8 Semester (4 Tahun)') }}" placeholder="8 Semester (4 Tahun)">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Peluang Karir / Profil Lulusan <small class="text-muted">(1 karir per baris)</small></label>
-                            <textarea name="peluang_karir" rows="6" class="form-control" placeholder="Ahli K3 Umum / HSE Officer&#10;Sanitarian Rumah Sakit&#10;Konsultan Lingkungan / AMDAL&#10;Peneliti Kesehatan Masyarakat">{{ old('peluang_karir', $layanan->peluang_karir) }}</textarea>
+                            <label class="form-label fw-semibold">Konsentrasi / Bidang Peminatan <small class="text-muted">(1 peminatan per baris)</small></label>
+                            <textarea name="konsentrasi" rows="5" class="form-control" placeholder="Kesehatan Lingkungan Industri&#10;Sanitasi & Pengelolaan Limbah&#10;Higiene & Keselamatan Kerja">{{ old('konsentrasi', $layanan->konsentrasi) }}</textarea>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Informasi Pendaftaran / Kontak Singkat</label>
-                            <textarea name="info_kontak_deskripsi" rows="3" class="form-control mb-3" placeholder="Hubungi layanan admisi FIKES untuk informasi biaya kuliah, beasiswa, dan jadwal pendaftaran.">{{ old('info_kontak_deskripsi', $layanan->info_kontak_deskripsi) }}</textarea>
+                            <label class="form-label fw-semibold">Peluang Karir / Profil Lulusan <small class="text-muted">(1 karir per baris)</small></label>
+                            <textarea name="peluang_karir" rows="5" class="form-control" placeholder="Ahli K3 Umum / HSE Officer&#10;Sanitarian Rumah Sakit&#10;Konsultan Lingkungan / AMDAL&#10;Peneliti Kesehatan Masyarakat">{{ old('peluang_karir', $layanan->peluang_karir) }}</textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Email Resmi Prodi</label>
+                            <input type="text" name="kontak_email" class="form-control" value="{{ old('kontak_email', $layanan->kontak_email) }}" placeholder="prodi@fikes.uis.ac.id">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">No. Telepon / WhatsApp Prodi</label>
+                            <input type="text" name="kontak_telepon" class="form-control" value="{{ old('kontak_telepon', $layanan->kontak_telepon) }}" placeholder="0812-xxxx-xxxx">
+                        </div>
+                        <div class="col-md-4">
                             <label class="form-label fw-semibold">Link Tombol Pendaftaran (PMB)</label>
                             <input type="text" name="link_pendaftaran" class="form-control" value="{{ old('link_pendaftaran', $layanan->link_pendaftaran) }}" placeholder="https://pmb.uis.ac.id atau /kontak">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Informasi Pendaftaran / Kontak Singkat</label>
+                            <textarea name="info_kontak_deskripsi" rows="2" class="form-control" placeholder="Hubungi layanan admisi FIKES untuk informasi biaya kuliah, beasiswa, dan jadwal pendaftaran.">{{ old('info_kontak_deskripsi', $layanan->info_kontak_deskripsi) }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -261,7 +283,7 @@
                     </div>
 
                     <div class="row g-3 mb-4">
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                             <label class="form-label fw-semibold">Judul Box CTA</label>
                             <input type="text" name="cta_judul" class="form-control" value="{{ old('cta_judul', $layanan->cta_judul ?? 'Tertarik Bergabung Bersama Kami?') }}">
                         </div>
@@ -269,9 +291,13 @@
                             <label class="form-label fw-semibold">Teks Tombol CTA</label>
                             <input type="text" name="cta_button_text" class="form-control" value="{{ old('cta_button_text', $layanan->cta_button_text ?? 'Daftar Sekarang') }}">
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-5">
                             <label class="form-label fw-semibold">URL Tombol CTA</label>
                             <input type="text" name="cta_button_url" class="form-control" value="{{ old('cta_button_url', $layanan->cta_button_url ?? '/kontak') }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Deskripsi Box CTA</label>
+                            <input type="text" name="cta_deskripsi" class="form-control" value="{{ old('cta_deskripsi', $layanan->cta_deskripsi ?? 'Mulai langkah karir kesehatan profesional Anda di Fakultas Ilmu Kesehatan.') }}">
                         </div>
                     </div>
 
@@ -331,17 +357,55 @@
 
                 {{-- TAB 5: KURIKULUM PRODI --}}
                 <div class="tab-pane fade" id="tab-kurikulum" role="tabpanel">
-                    <div class="p-4 rounded-4 bg-light border text-center">
-                        <i class="bi bi-journal-bookmark-fill fs-1 text-primary mb-2 d-block"></i>
-                        <h5 class="fw-bold mb-1">Kurikulum Otomatis Tersinkronisasi</h5>
-                        <p class="text-muted mb-3">
-                            Tabel kurikulum dan tombol download RPS di bagian bawah halaman <strong>{{ $layanan->judul }}</strong> otomatis mengambil data dari menu <strong>Akademik → Kurikulum Program Studi</strong>.<br>
-                            Saat ini terdaftar <strong>{{ $jumlahKurikulum }} mata kuliah aktif</strong> untuk program studi ini.
-                        </p>
-                        <a href="{{ route('kurikulum.index') }}" class="btn btn-primary px-4">
-                            <i class="bi bi-pencil-square me-1"></i> Kelola Mata Kuliah & RPS
-                        </a>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-journal-bookmark-fill me-1"></i> Daftar Mata Kuliah {{ $layanan->judul }}</h6>
+                            <small class="text-muted">Otomatis tersinkronisasi dengan menu <strong>Akademik → Kurikulum Program Studi</strong> ({{ $jumlahKurikulum }} mata kuliah aktif).</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('kurikulum.create') }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-plus-circle me-1"></i> Tambah Mata Kuliah
+                            </a>
+                            <a href="{{ route('kurikulum.index') }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil-square me-1"></i> Kelola Semua Kurikulum
+                            </a>
+                        </div>
                     </div>
+
+                    @if(isset($prodiCourses) && $prodiCourses->count() > 0)
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width: 50px;">No</th>
+                                        <th>Kode MK</th>
+                                        <th>Nama Mata Kuliah</th>
+                                        <th class="text-center">Semester</th>
+                                        <th class="text-center">SKS</th>
+                                        <th class="text-center">Kategori</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($prodiCourses as $idx => $mk)
+                                        <tr>
+                                            <td class="text-center">{{ $idx + 1 }}</td>
+                                            <td class="font-monospace fw-semibold">{{ $mk->kode_mk }}</td>
+                                            <td>{{ $mk->nama_mk }}</td>
+                                            <td class="text-center">{{ $mk->semester }}</td>
+                                            <td class="text-center">{{ $mk->sks }}</td>
+                                            <td class="text-center"><span class="badge bg-light text-dark border">{{ $mk->kategori ?? 'Wajib' }}</span></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <div class="p-4 rounded-4 bg-light border text-center">
+                            <i class="bi bi-journal-x fs-1 text-muted mb-2 d-block"></i>
+                            <h6 class="fw-bold mb-1">Belum Ada Mata Kuliah untuk {{ $layanan->judul }}</h6>
+                            <p class="text-muted small mb-3">Klik tombol <strong>Tambah Mata Kuliah</strong> di atas lalu pilih program studi ini agar otomatis tampil di halaman publik.</p>
+                        </div>
+                    @endif
                 </div>
 
             </div>
