@@ -1,0 +1,432 @@
+@extends('layouts.dashboard.template')
+
+@section('content')
+<div class="pagetitle d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div>
+        <h1>Kelola Halaman: {{ $layanan->judul }}</h1>
+        <nav>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('layanan.index') }}">Fakultas / Program Studi</a></li>
+                <li class="breadcrumb-item active">{{ Str::limit($layanan->judul, 40) }}</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ route('homepage.layanan.detail', $layanan->slug ?: $layanan->id) }}" target="_blank" class="btn btn-outline-primary btn-sm px-3">
+            <i class="bi bi-box-arrow-up-right me-1"></i> Lihat Halaman Publik
+        </a>
+        <a href="{{ route('layanan.index') }}" class="btn btn-outline-secondary btn-sm px-3">
+            <i class="bi bi-list-ul me-1"></i> Semua Program Studi
+        </a>
+    </div>
+</div>
+
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+@if ($errors->any())
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>Periksa kembali data Anda:</strong>
+        <ul class="mb-0 mt-1 ps-3">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+<form action="{{ route('layanan.update-detail', $layanan->id) }}" method="POST" enctype="multipart/form-data">
+    @csrf
+    @method('PUT')
+
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-white border-bottom pt-3 pb-0">
+            <ul class="nav nav-tabs card-header-tabs" id="prodiEditorTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-profil" type="button" role="tab">
+                        <i class="bi bi-building me-1"></i> 1. Profil & Layanan Kami
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-kaprodi" type="button" role="tab">
+                        <i class="bi bi-person-badge me-1"></i> 2. Kaprodi & Visi Misi
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-info" type="button" role="tab">
+                        <i class="bi bi-award me-1"></i> 3. Akreditasi & Info Prodi
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-fasilitas" type="button" role="tab">
+                        <i class="bi bi-hospital me-1"></i> 4. Keunggulan & Fasilitas
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-kurikulum" type="button" role="tab">
+                        <i class="bi bi-journal-bookmark me-1"></i> 5. Kurikulum ({{ $jumlahKurikulum }} MK)
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body pt-4">
+            <div class="tab-content">
+
+                {{-- TAB 1: PROFIL SINGKAT & LAYANAN KAMI --}}
+                <div class="tab-pane fade show active" id="tab-profil" role="tabpanel">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-card-heading me-1"></i> Profil Singkat Program Studi</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold">Nama Program Studi <span class="text-danger">*</span></label>
+                            <input type="text" name="judul" class="form-control" value="{{ old('judul', $layanan->judul) }}" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">Badge / Dasar Hukum</label>
+                            <input type="text" name="dasar_hukum" class="form-control" value="{{ old('dasar_hukum', $layanan->dasar_hukum) }}" placeholder="Contoh: Terakreditasi Baik Sekali — LAM-PTKes">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">Foto Profil / Gedung Prodi</label>
+                            @if($layanan->gambar_banner)
+                                <div class="mb-2">
+                                    <img src="{{ asset('storage/' . $layanan->gambar_banner) }}" alt="Foto Prodi" class="rounded-3 border" style="max-height: 140px; width: 100%; object-fit: cover;">
+                                </div>
+                            @endif
+                            <input type="file" name="gambar_banner" class="form-control" accept="image/jpeg,image/png,image/webp">
+                            <div class="form-text small">Format JPG/PNG/WebP. Maksimal 20 MB.</div>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold">Deskripsi Profil Singkat</label>
+                            <textarea name="deskripsi" rows="6" class="form-control" placeholder="Tuliskan profil singkat dan keunggulan Program Studi ini...">{{ old('deskripsi', strip_tags(html_entity_decode($layanan->deskripsi ?? ''))) }}</textarea>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-grid-3x3-gap-fill me-1"></i> Grid "LAYANAN KAMI" (8 Menu Cepat Prodi)</h6>
+                            <small class="text-muted">Ditampilkan sebagai 2 baris × 4 kolom kotak shortcut di bawah profil singkat.</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddLayananKami">
+                            <i class="bi bi-plus-circle me-1"></i> Tambah Item
+                        </button>
+                    </div>
+
+                    <div class="row g-3" id="layananKamiContainer">
+                        @foreach($layananKami as $i => $lk)
+                            <div class="col-md-6 layanan-kami-row">
+                                <div class="p-3 border rounded-3 bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge bg-primary">Item #{{ $i + 1 }}</span>
+                                        <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-4">
+                                            <label class="form-label small mb-1">Icon (bi-...)</label>
+                                            <input type="text" name="layanan_kami[{{ $i }}][icon]" class="form-control form-control-sm" value="{{ $lk['icon'] ?? 'bi-grid-fill' }}" placeholder="bi-book-half">
+                                        </div>
+                                        <div class="col-8">
+                                            <label class="form-label small mb-1">Nama Layanan</label>
+                                            <input type="text" name="layanan_kami[{{ $i }}][label]" class="form-control form-control-sm" value="{{ $lk['label'] ?? '' }}" placeholder="SIAKAD / Kurikulum">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label small mb-1">Link URL</label>
+                                            <input type="text" name="layanan_kami[{{ $i }}][url]" class="form-control form-control-sm" value="{{ $lk['url'] ?? '#' }}" placeholder="https://... atau #kurikulum-prodi">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- TAB 2: KAPRODI & VISI MISI TUJUAN --}}
+                <div class="tab-pane fade" id="tab-kaprodi" role="tabpanel">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person-badge-fill me-1"></i> Sambutan Ketua Program Studi (Kaprodi)</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Foto Kaprodi</label>
+                            @if($layanan->foto_kaprodi)
+                                <div class="mb-2">
+                                    <img src="{{ asset('storage/' . $layanan->foto_kaprodi) }}" alt="Foto Kaprodi" class="rounded-3 border" style="height: 150px; width: 120px; object-fit: cover;">
+                                </div>
+                            @endif
+                            <input type="file" name="foto_kaprodi" class="form-control" accept="image/jpeg,image/png,image/webp">
+                            <div class="form-text small">Format JPG/PNG/WebP (Potret 3:4). Maks 20 MB.</div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row g-3">
+                                <div class="col-md-7">
+                                    <label class="form-label fw-semibold">Nama Lengkap & Gelar Kaprodi</label>
+                                    <input type="text" name="nama_kaprodi" class="form-control" value="{{ old('nama_kaprodi', $layanan->nama_kaprodi) }}" placeholder="Contoh: Dr. Ns. Nama Kaprodi, M.Kes.">
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label fw-semibold">Jabatan</label>
+                                    <input type="text" name="jabatan_kaprodi" class="form-control" value="{{ old('jabatan_kaprodi', $layanan->jabatan_kaprodi ?? 'Ketua Program Studi') }}" placeholder="Ketua Program Studi">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Sambutan Singkat Kaprodi</label>
+                                    <textarea name="sambutan_kaprodi" rows="4" class="form-control" placeholder="Tuliskan sambutan singkat Ketua Program Studi...">{{ old('sambutan_kaprodi', $layanan->sambutan_kaprodi) }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-bullseye me-1"></i> Tab Visi, Misi & Tujuan Program Studi</h6>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Visi Program Studi</label>
+                            <textarea name="visi" rows="3" class="form-control" placeholder="Tuliskan Visi Program Studi...">{{ old('visi', $layanan->visi) }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Misi Program Studi <small class="text-muted">(pisahkan tiap poin dengan Enter)</small></label>
+                            <textarea name="misi" rows="6" class="form-control" placeholder="Poin misi 1&#10;Poin misi 2&#10;Poin misi 3">{{ old('misi', $layanan->misi) }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tujuan Program Studi <small class="text-muted">(pisahkan tiap poin dengan Enter)</small></label>
+                            <textarea name="tujuan" rows="6" class="form-control" placeholder="Poin tujuan 1&#10;Poin tujuan 2&#10;Poin tujuan 3">{{ old('tujuan', $layanan->tujuan) }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- TAB 3: AKREDITASI, INFO PRODI, KARIR & KONTAK --}}
+                <div class="tab-pane fade" id="tab-info" role="tabpanel">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-patch-check-fill me-1"></i> Sidebar Kanan: Akreditasi & Informasi Program Studi</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Status / Peringkat Akreditasi</label>
+                            <input type="text" name="akreditasi_status" class="form-control" value="{{ old('akreditasi_status', $layanan->akreditasi_status ?? 'Baik Sekali (LAM-PTKes)') }}" placeholder="Contoh: Unggul / Baik Sekali">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nomor SK & Masa Berlaku Akreditasi</label>
+                            <input type="text" name="akreditasi_sk" class="form-control" value="{{ old('akreditasi_sk', $layanan->akreditasi_sk) }}" placeholder="Contoh: SK LAM-PTKes No. 0123/LAM-PTKes/2025">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Jenjang Pendidikan</label>
+                            <input type="text" name="jenjang" class="form-control" value="{{ old('jenjang', $layanan->jenjang) }}" placeholder="Sarjana (S1) / Magister (S2)">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Gelar Lulusan</label>
+                            <input type="text" name="gelar" class="form-control" value="{{ old('gelar', $layanan->gelar) }}" placeholder="S.K.M. / S.KL. / M.K.M.">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Masa Studi</label>
+                            <input type="text" name="masa_studi" class="form-control" value="{{ old('masa_studi', $layanan->masa_studi ?? '8 Semester (4 Tahun)') }}" placeholder="8 Semester (4 Tahun)">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Peluang Karir / Profil Lulusan <small class="text-muted">(1 karir per baris)</small></label>
+                            <textarea name="peluang_karir" rows="6" class="form-control" placeholder="Ahli K3 Umum / HSE Officer&#10;Sanitarian Rumah Sakit&#10;Konsultan Lingkungan / AMDAL&#10;Peneliti Kesehatan Masyarakat">{{ old('peluang_karir', $layanan->peluang_karir) }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Informasi Pendaftaran / Kontak Singkat</label>
+                            <textarea name="info_kontak_deskripsi" rows="3" class="form-control mb-3" placeholder="Hubungi layanan admisi FIKES untuk informasi biaya kuliah, beasiswa, dan jadwal pendaftaran.">{{ old('info_kontak_deskripsi', $layanan->info_kontak_deskripsi) }}</textarea>
+                            <label class="form-label fw-semibold">Link Tombol Pendaftaran (PMB)</label>
+                            <input type="text" name="link_pendaftaran" class="form-control" value="{{ old('link_pendaftaran', $layanan->link_pendaftaran) }}" placeholder="https://pmb.uis.ac.id atau /kontak">
+                        </div>
+                    </div>
+                </div>
+
+                {{-- TAB 4: STRIP KEUNGGULAN, CTA & FASILITAS --}}
+                <div class="tab-pane fade" id="tab-fasilitas" role="tabpanel">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-stars me-1"></i> Strip 3 Keunggulan & Box CTA</h6>
+                    <div class="row g-3 mb-3">
+                        @for($k = 0; $k < 3; $k++)
+                            @php $ks = $keunggulanStrip[$k] ?? ['icon' => 'bi-award-fill', 'judul' => '', 'subjudul' => '']; @endphp
+                            <div class="col-md-4">
+                                <div class="p-3 border rounded-3 bg-light">
+                                    <div class="fw-bold small text-primary mb-2">Kartu Keunggulan #{{ $k + 1 }}</div>
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1">Icon (bi-...)</label>
+                                        <input type="text" name="keunggulan_strip[{{ $k }}][icon]" class="form-control form-control-sm" value="{{ $ks['icon'] ?? 'bi-award-fill' }}">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1">Judul</label>
+                                        <input type="text" name="keunggulan_strip[{{ $k }}][judul]" class="form-control form-control-sm" value="{{ $ks['judul'] ?? '' }}">
+                                    </div>
+                                    <div>
+                                        <label class="form-label small mb-1">Subjudul</label>
+                                        <input type="text" name="keunggulan_strip[{{ $k }}][subjudul]" class="form-control form-control-sm" value="{{ $ks['subjudul'] ?? '' }}">
+                                    </div>
+                                </div>
+                            </div>
+                        @endfor
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">Judul Box CTA</label>
+                            <input type="text" name="cta_judul" class="form-control" value="{{ old('cta_judul', $layanan->cta_judul ?? 'Tertarik Bergabung Bersama Kami?') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Teks Tombol CTA</label>
+                            <input type="text" name="cta_button_text" class="form-control" value="{{ old('cta_button_text', $layanan->cta_button_text ?? 'Daftar Sekarang') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">URL Tombol CTA</label>
+                            <input type="text" name="cta_button_url" class="form-control" value="{{ old('cta_button_url', $layanan->cta_button_url ?? '/kontak') }}">
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-building-check me-1"></i> Fasilitas & Laboratorium Program Studi</h6>
+                            <small class="text-muted">Tampil dengan tab vertikal interaktif di kiri dan foto fasilitas di kanan.</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddFasilitas">
+                            <i class="bi bi-plus-circle me-1"></i> Tambah Fasilitas
+                        </button>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">Judul Section Fasilitas</label>
+                            <input type="text" name="fasilitas_judul" class="form-control" value="{{ old('fasilitas_judul', $layanan->fasilitas_judul ?? 'Tumbuh Bersama, Terhubung Lebih Erat, dan Berkembang Dalam Kebersamaan.') }}">
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold">Deskripsi Section Fasilitas</label>
+                            <textarea name="fasilitas_deskripsi" rows="2" class="form-control">{{ old('fasilitas_deskripsi', $layanan->fasilitas_deskripsi ?? 'Berbagai fasilitas praktikum, laboratorium modern, dan ruang belajar disiapkan untuk menunjang kompetensi mahasiswa secara optimal.') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="row g-3" id="fasilitasContainer">
+                        @foreach($fasilitasItems as $fi => $fas)
+                            <div class="col-md-6 fasilitas-row">
+                                <div class="p-3 border rounded-3 bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge bg-secondary">Fasilitas #{{ $fi + 1 }}</span>
+                                        <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                    <input type="hidden" name="fasilitas_items[{{ $fi }}][existing_foto]" value="{{ $fas['foto'] ?? '' }}">
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1">Nama Fasilitas / Lab</label>
+                                        <input type="text" name="fasilitas_items[{{ $fi }}][nama]" class="form-control form-control-sm" value="{{ $fas['nama'] ?? '' }}">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1">Deskripsi Singkat</label>
+                                        <textarea name="fasilitas_items[{{ $fi }}][deskripsi]" rows="2" class="form-control form-control-sm">{{ $fas['deskripsi'] ?? '' }}</textarea>
+                                    </div>
+                                    <div>
+                                        <label class="form-label small mb-1">Foto Fasilitas (Maks 20 MB)</label>
+                                        @if(!empty($fas['foto']))
+                                            <div class="mb-1">
+                                                <img src="{{ asset('storage/' . $fas['foto']) }}" alt="Foto Fasilitas" class="rounded border" style="height: 80px; object-fit: cover;">
+                                            </div>
+                                        @endif
+                                        <input type="file" name="fasilitas_fotos[{{ $fi }}]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- TAB 5: KURIKULUM PRODI --}}
+                <div class="tab-pane fade" id="tab-kurikulum" role="tabpanel">
+                    <div class="p-4 rounded-4 bg-light border text-center">
+                        <i class="bi bi-journal-bookmark-fill fs-1 text-primary mb-2 d-block"></i>
+                        <h5 class="fw-bold mb-1">Kurikulum Otomatis Tersinkronisasi</h5>
+                        <p class="text-muted mb-3">
+                            Tabel kurikulum dan tombol download RPS di bagian bawah halaman <strong>{{ $layanan->judul }}</strong> otomatis mengambil data dari menu <strong>Akademik → Kurikulum Program Studi</strong>.<br>
+                            Saat ini terdaftar <strong>{{ $jumlahKurikulum }} mata kuliah aktif</strong> untuk program studi ini.
+                        </p>
+                        <a href="{{ route('kurikulum.index') }}" class="btn btn-primary px-4">
+                            <i class="bi bi-pencil-square me-1"></i> Kelola Mata Kuliah & RPS
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card-footer bg-white py-3 d-flex justify-content-between align-items-center">
+            <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Perubahan akan langsung tampil di halaman publik Program Studi.</small>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                <i class="bi bi-save me-1"></i> Simpan Perubahan Halaman Prodi
+            </button>
+        </div>
+    </div>
+</form>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    let lkIndex = {{ count($layananKami) }};
+    let fasIndex = {{ count($fasilitasItems) }};
+
+    document.getElementById('btnAddLayananKami')?.addEventListener('click', function () {
+        const container = document.getElementById('layananKamiContainer');
+        const idx = lkIndex++;
+        const col = document.createElement('div');
+        col.className = 'col-md-6 layanan-kami-row';
+        col.innerHTML = `
+            <div class="p-3 border rounded-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary">Item Baru</span>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
+                </div>
+                <div class="row g-2">
+                    <div class="col-4">
+                        <label class="form-label small mb-1">Icon (bi-...)</label>
+                        <input type="text" name="layanan_kami[${idx}][icon]" class="form-control form-control-sm" value="bi-grid-fill">
+                    </div>
+                    <div class="col-8">
+                        <label class="form-label small mb-1">Nama Layanan</label>
+                        <input type="text" name="layanan_kami[${idx}][label]" class="form-control form-control-sm" placeholder="Nama layanan...">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small mb-1">Link URL</label>
+                        <input type="text" name="layanan_kami[${idx}][url]" class="form-control form-control-sm" value="#">
+                    </div>
+                </div>
+            </div>`;
+        container.appendChild(col);
+    });
+
+    document.getElementById('btnAddFasilitas')?.addEventListener('click', function () {
+        const container = document.getElementById('fasilitasContainer');
+        const idx = fasIndex++;
+        const col = document.createElement('div');
+        col.className = 'col-md-6 fasilitas-row';
+        col.innerHTML = `
+            <div class="p-3 border rounded-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-secondary">Fasilitas Baru</span>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
+                </div>
+                <input type="hidden" name="fasilitas_items[${idx}][existing_foto]" value="">
+                <div class="mb-2">
+                    <label class="form-label small mb-1">Nama Fasilitas / Lab</label>
+                    <input type="text" name="fasilitas_items[${idx}][nama]" class="form-control form-control-sm" placeholder="Nama fasilitas...">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small mb-1">Deskripsi Singkat</label>
+                    <textarea name="fasilitas_items[${idx}][deskripsi]" rows="2" class="form-control form-control-sm"></textarea>
+                </div>
+                <div>
+                    <label class="form-label small mb-1">Foto Fasilitas (Maks 20 MB)</label>
+                    <input type="file" name="fasilitas_fotos[${idx}]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                </div>
+            </div>`;
+        container.appendChild(col);
+    });
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-remove-row');
+        if (btn) {
+            const row = btn.closest('.layanan-kami-row, .fasilitas-row');
+            if (row) row.remove();
+        }
+    });
+});
+</script>
+@endpush

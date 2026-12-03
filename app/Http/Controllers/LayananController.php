@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Layanan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class LayananController extends Controller
@@ -111,5 +112,134 @@ class LayananController extends Controller
         alert()->success('Berhasil!', 'Pengaturan Link Menu Program Studi berhasil disimpan.');
 
         return redirect()->route('layanan.index');
+    }
+
+    public function editDetail(Layanan $layanan): View
+    {
+        $layananKami = ! empty($layanan->layanan_kami) ? $layanan->layanan_kami : Layanan::defaultLayananKami();
+        $keunggulanStrip = ! empty($layanan->keunggulan_strip) ? $layanan->keunggulan_strip : Layanan::defaultKeunggulanStrip();
+        $fasilitasItems = ! empty($layanan->fasilitas_items) ? $layanan->fasilitas_items : Layanan::defaultFasilitasItems();
+        $jumlahKurikulum = $layanan->kurikulums()->where('is_active', true)->count();
+
+        return view('pages.layanan.edit-detail', compact(
+            'layanan',
+            'layananKami',
+            'keunggulanStrip',
+            'fasilitasItems',
+            'jumlahKurikulum'
+        ));
+    }
+
+    public function updateDetail(Request $request, Layanan $layanan): RedirectResponse
+    {
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:255'],
+            'dasar_hukum' => ['nullable', 'string', 'max:255'],
+            'deskripsi' => ['nullable', 'string'],
+            'gambar_banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
+            'foto_kaprodi' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
+            'nama_kaprodi' => ['nullable', 'string', 'max:255'],
+            'jabatan_kaprodi' => ['nullable', 'string', 'max:255'],
+            'sambutan_kaprodi' => ['nullable', 'string'],
+            'visi' => ['nullable', 'string'],
+            'misi' => ['nullable', 'string'],
+            'tujuan' => ['nullable', 'string'],
+            'akreditasi_status' => ['nullable', 'string', 'max:255'],
+            'akreditasi_sk' => ['nullable', 'string', 'max:255'],
+            'jenjang' => ['nullable', 'string', 'max:100'],
+            'gelar' => ['nullable', 'string', 'max:100'],
+            'masa_studi' => ['nullable', 'string', 'max:100'],
+            'peluang_karir' => ['nullable', 'string'],
+            'info_kontak_deskripsi' => ['nullable', 'string'],
+            'link_pendaftaran' => ['nullable', 'string', 'max:500'],
+            'cta_judul' => ['nullable', 'string', 'max:255'],
+            'cta_button_text' => ['nullable', 'string', 'max:100'],
+            'cta_button_url' => ['nullable', 'string', 'max:500'],
+            'fasilitas_judul' => ['nullable', 'string', 'max:255'],
+            'fasilitas_deskripsi' => ['nullable', 'string'],
+            'layanan_kami' => ['nullable', 'array'],
+            'keunggulan_strip' => ['nullable', 'array'],
+            'fasilitas_items' => ['nullable', 'array'],
+            'fasilitas_fotos.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
+        ]);
+
+        if ($request->hasFile('gambar_banner')) {
+            if ($layanan->gambar_banner && Storage::disk('public')->exists($layanan->gambar_banner)) {
+                Storage::disk('public')->delete($layanan->gambar_banner);
+            }
+            $validated['gambar_banner'] = $request->file('gambar_banner')->store('prodi/banner', 'public');
+        } else {
+            unset($validated['gambar_banner']);
+        }
+
+        if ($request->hasFile('foto_kaprodi')) {
+            if ($layanan->foto_kaprodi && Storage::disk('public')->exists($layanan->foto_kaprodi)) {
+                Storage::disk('public')->delete($layanan->foto_kaprodi);
+            }
+            $validated['foto_kaprodi'] = $request->file('foto_kaprodi')->store('prodi/kaprodi', 'public');
+        } else {
+            unset($validated['foto_kaprodi']);
+        }
+
+        // Normalize Layanan Kami (8 grid items)
+        $layananKami = [];
+        foreach ($request->input('layanan_kami', []) as $item) {
+            $label = trim($item['label'] ?? '');
+            if ($label === '') {
+                continue;
+            }
+            $layananKami[] = [
+                'icon' => trim($item['icon'] ?? 'bi-grid-fill') ?: 'bi-grid-fill',
+                'label' => $label,
+                'url' => trim($item['url'] ?? '#') ?: '#',
+            ];
+        }
+        $validated['layanan_kami'] = $layananKami;
+
+        // Normalize Keunggulan Strip (3 cards)
+        $keunggulanStrip = [];
+        foreach ($request->input('keunggulan_strip', []) as $item) {
+            $judul = trim($item['judul'] ?? '');
+            if ($judul === '') {
+                continue;
+            }
+            $keunggulanStrip[] = [
+                'icon' => trim($item['icon'] ?? 'bi-award-fill') ?: 'bi-award-fill',
+                'judul' => $judul,
+                'subjudul' => trim($item['subjudul'] ?? ''),
+            ];
+        }
+        $validated['keunggulan_strip'] = $keunggulanStrip;
+
+        // Normalize Fasilitas Items + optional photo uploads
+        $fasilitasItems = [];
+        $uploadedFotos = $request->file('fasilitas_fotos', []);
+        foreach ($request->input('fasilitas_items', []) as $idx => $item) {
+            $nama = trim($item['nama'] ?? '');
+            if ($nama === '') {
+                continue;
+            }
+            $fotoPath = $item['existing_foto'] ?? null;
+            if (! empty($uploadedFotos[$idx])) {
+                if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
+                    Storage::disk('public')->delete($fotoPath);
+                }
+                $fotoPath = $uploadedFotos[$idx]->store('prodi/fasilitas', 'public');
+            }
+            $fasilitasItems[] = [
+                'nama' => $nama,
+                'deskripsi' => trim($item['deskripsi'] ?? ''),
+                'foto' => $fotoPath,
+            ];
+        }
+        $validated['fasilitas_items'] = $fasilitasItems;
+
+        unset($validated['fasilitas_fotos']);
+
+        $layanan->update($validated);
+
+        return redirect()
+            ->route('layanan.edit-detail', $layanan->id)
+            ->with('success', 'Halaman Program Studi "' . $layanan->judul . '" berhasil disimpan.');
     }
 }

@@ -2,116 +2,684 @@
 
 @section('title', $layanan->judul . ' — Fakultas Ilmu Kesehatan')
 @section('meta_description', Str::limit(strip_tags(html_entity_decode($layanan->deskripsi ?? '')), 160))
-@section('meta_keywords', 'uis, ' . strtolower($layanan->judul) . ', fakultas ilmu kesehatan ibnu sina')
+@section('meta_keywords', 'fikes, ' . strtolower($layanan->judul) . ', fakultas ilmu kesehatan')
 
 @section('content')
 @php
-  $rincianItems = $layanan->rincian
-    ? array_filter(array_map('trim', explode("\n", $layanan->rincian)))
-    : [];
+  $layananKami = !empty($layanan->layanan_kami) ? $layanan->layanan_kami : \App\Models\Layanan::defaultLayananKami();
+  $keunggulanStrip = !empty($layanan->keunggulan_strip) ? $layanan->keunggulan_strip : \App\Models\Layanan::defaultKeunggulanStrip();
+  $fasilitasItems = !empty($layanan->fasilitas_items) ? $layanan->fasilitas_items : \App\Models\Layanan::defaultFasilitasItems();
+
+  $misiItems = !empty($layanan->misi)
+      ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', strip_tags(html_entity_decode($layanan->misi))))))
+      : [
+          'Menyelenggarakan pendidikan tinggi kesehatan berbasis kompetensi dan perkembangan ilmu pengetahuan.',
+          'Melaksanakan penelitian terapan yang berkontribusi pada peningkatan derajat kesehatan masyarakat.',
+          'Menyelenggarakan pengabdian kepada masyarakat melalui kolaborasi lintas sektor.',
+        ];
+
+  $tujuanItems = !empty($layanan->tujuan)
+      ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', strip_tags(html_entity_decode($layanan->tujuan))))))
+      : [
+          'Menghasilkan lulusan profesional yang kompeten, beretika, dan siap bersaing di tingkat nasional maupun internasional.',
+          'Meningkatkan publikasi ilmiah dan inovasi di bidang kesehatan.',
+          'Membangun jejaring kemitraan dengan rumah sakit, industri, dan instansi pemerintah.',
+        ];
+
+  $karirItems = !empty($layanan->peluang_karir)
+      ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', strip_tags(html_entity_decode($layanan->peluang_karir))))))
+      : [
+          'Praktisi & Tenaga Profesional Kesehatan',
+          'Konsultan & Analis Kesehatan / HSE',
+          'Peneliti & Akademisi Bidang Kesehatan',
+          'Pengelola Program Kesehatan Masyarakat & Instansi Pemerintah',
+        ];
+
+  $romawi = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII'];
 @endphp
 
+<style>
+  .prodi-page-wrap { background: #f8fafc; }
+  .prodi-intro-card {
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+    overflow: hidden;
+  }
+  .prodi-intro-img {
+    width: 100%;
+    height: 100%;
+    min-height: 240px;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+  .prodi-layanan-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--uis-purple, #823ca2);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13.5px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .prodi-layanan-tile:hover {
+    transform: translateY(-4px);
+    background: var(--uis-purple-dark, #652c80);
+    color: #ffffff;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+  }
+  .prodi-layanan-tile i {
+    font-size: 20px;
+    color: var(--uis-yellow, #ff9c00);
+    flex-shrink: 0;
+  }
+  .prodi-panel-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  }
+  .kaprodi-photo {
+    width: 155px;
+    height: 195px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 3px solid var(--uis-purple, #823ca2);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  .vmt-tab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #f1f5f9;
+    padding: 5px;
+    border-radius: 10px;
+  }
+  .vmt-tab-btn {
+    border: none;
+    background: transparent;
+    color: #334155;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .vmt-tab-btn.active {
+    background: var(--uis-yellow, #ff9c00);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+  .vmt-tab-btn:not(.active):hover {
+    background: rgba(130, 60, 162, 0.1);
+    color: var(--uis-purple, #823ca2);
+  }
+  .prodi-strip-card {
+    background: var(--uis-purple, #823ca2);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 24px 18px;
+    text-align: center;
+    height: 100%;
+    transition: transform 0.25s ease;
+  }
+  .prodi-strip-card:hover {
+    transform: translateY(-4px);
+  }
+  .prodi-strip-card i {
+    font-size: 30px;
+    color: var(--uis-yellow, #ff9c00);
+    margin-bottom: 10px;
+    display: inline-block;
+  }
+  .prodi-cta-box {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 24px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .fasilitas-tab-btn {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: var(--uis-purple, #823ca2);
+    color: rgba(255,255,255,0.88);
+    padding: 13px 16px;
+    font-weight: 600;
+    font-size: 13.5px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .fasilitas-tab-btn:last-child { border-bottom: none; }
+  .fasilitas-tab-btn.active {
+    background: var(--uis-yellow, #ff9c00);
+    color: #ffffff;
+    font-weight: 700;
+  }
+  .fasilitas-tab-btn:not(.active):hover {
+    background: var(--uis-purple-dark, #652c80);
+    color: #ffffff;
+  }
+  .kurikulum-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .kurikulum-filter-btn {
+    border: none;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13.5px;
+    background: var(--uis-purple, #823ca2);
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .kurikulum-filter-btn.active {
+    background: var(--uis-yellow, #ff9c00);
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+  }
+  .prodi-fade-in {
+    animation: prodiFadeSlide 0.25s ease both;
+  }
+  @keyframes prodiFadeSlide {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
 <!-- ═══════════════════════════════════════════════
-     HERO BANNER
+     HERO BANNER PROGRAM STUDI
 ═══════════════════════════════════════════════ -->
 <div class="layanan-hero">
   <div class="container">
-    <div class="layanan-hero-content" data-aos="fade-up" data-aos-duration="700">
+    <div class="layanan-hero-content" data-aos="fade-up">
       <h1 class="layanan-hero-title">{{ $layanan->judul }}</h1>
       <div class="breadcrumb-custom">
         <a href="{{ route('homepage') }}"><i class="bi bi-house-door-fill me-1"></i>Beranda</a>
         <span>/</span>
-        <a href="{{ route('homepage.layanan') }}">Program Studi</a>
+        <span>Fakultas</span>
         <span>/</span>
-        <span class="active">{{ Str::limit($layanan->judul, 35) }}</span>
+        <span class="active">{{ Str::limit($layanan->judul, 45) }}</span>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════
-     MAIN CONTENT
-═══════════════════════════════════════════════ -->
-<section class="section-bg-sand">
+<div class="prodi-page-wrap py-5">
   <div class="container">
-    <div class="row g-5">
 
-      <!-- LEFT: Sidebar Navigation -->
-      <div class="col-lg-4" data-aos="fade-right">
-        <div class="ld-sidebar">
-          <div class="ld-sidebar-title">
-            <i class="bi bi-grid me-2 text-primary" style="color:var(--uis-purple) !important;"></i>Program & Fasilitas Lainnya
-          </div>
-          <ul class="ld-sidebar-list">
-            @foreach($layanans as $item)
-              <li>
-                <a href="{{ route('homepage.layanan.detail', $item->slug ?: $item->id) }}"
-                   class="ld-sidebar-link {{ $item->id === $layanan->id ? 'active' : '' }}">
-                  <i class="bi {{ $item->icon }}"></i>
-                  <span>{{ $item->judul }}</span>
-                </a>
-              </li>
-            @endforeach
-          </ul>
-        </div>
-      </div>
-
-      <!-- RIGHT: Main Detail -->
-      <div class="col-lg-8" data-aos="fade-left">
-        <div class="ld-content-card">
-          @if($layanan->dasar_hukum)
-            <span class="ld-badge"><i class="bi bi-award-fill me-1"></i> {{ $layanan->dasar_hukum }}</span>
+    <!-- 1. PROFIL SINGKAT CARD (FOTO KIRI + DESKRIPSI KANAN) -->
+    <div class="prodi-intro-card p-4 p-md-4 mb-5" data-aos="fade-up">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+          @if(!empty($layanan->gambar_banner))
+            <img src="{{ asset('storage/' . $layanan->gambar_banner) }}" alt="{{ $layanan->judul }}" class="prodi-intro-img">
+          @else
+            <div class="d-flex flex-column align-items-center justify-content-center text-white rounded-4 p-4" style="min-height: 240px; background: linear-gradient(135deg, var(--uis-purple, #823ca2), var(--uis-purple-dark, #652c80));">
+              <i class="bi {{ $layanan->icon ?: 'bi-mortarboard-fill' }}" style="font-size: 56px; color: var(--uis-yellow, #ff9c00);"></i>
+              <div class="fw-bold mt-3 text-center">{{ $layanan->judul }}</div>
+              <small class="text-white-50">Fakultas Ilmu Kesehatan</small>
+            </div>
           @endif
-
-          <h2 class="fw-bold mb-3">{{ $layanan->judul }}</h2>
-          <div class="divider-line"></div>
-
-          <div class="fs-6 text-muted mb-4" style="line-height: 1.8; text-align: justify;">
+        </div>
+        <div class="col-lg-7">
+          @if($layanan->dasar_hukum)
+            <span class="badge rounded-pill px-3 py-2 mb-2" style="background: rgba(130, 60, 162, 0.12); color: var(--uis-purple, #823ca2); font-size: 12px;">
+              <i class="bi bi-patch-check-fill me-1"></i>{{ $layanan->dasar_hukum }}
+            </span>
+          @endif
+          <h2 class="fw-bold text-dark mb-3" style="font-size: 24px;">{{ $layanan->judul }}</h2>
+          <div class="text-muted" style="line-height: 1.85; text-align: justify; font-size: 14.5px;">
             {!! $layanan->deskripsi !!}
           </div>
-
-          @if(!empty($layanan->rincian))
-            <h4 class="fw-bold mb-3 mt-4">Keunggulan & Cakupan Kurikulum / Layanan</h4>
-            @if(str_contains($layanan->rincian, '<') && str_contains($layanan->rincian, '>'))
-              <div class="p-3 rounded-3 mb-4" style="background: var(--surface-light); border: 1px solid var(--border-light);">
-                {!! $layanan->rincian !!}
-              </div>
-            @else
-              <div class="row g-3 mb-4">
-                @foreach($rincianItems as $item)
-                  <div class="col-12">
-                    <div class="p-3 rounded-3" style="background: var(--surface-light); border: 1px solid var(--border-light); display: flex; align-items: flex-start; gap: 12px;">
-                      <i class="bi bi-check2-circle fs-5" style="color: var(--uis-purple); margin-top: -2px;"></i>
-                      <span class="fw-medium text-dark">{!! strip_tags($item) !!}</span>
-                    </div>
-                  </div>
-                @endforeach
-              </div>
-            @endif
+          @if(!empty($layanan->link))
+            <div class="mt-3">
+              <a href="{{ $layanan->link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm rounded-pill px-3 fw-semibold text-white" style="background: var(--uis-purple, #823ca2);">
+                <i class="bi bi-globe me-1"></i> Kunjungi Portal Prodi
+              </a>
+            </div>
           @endif
+        </div>
+      </div>
+    </div>
 
-          <div class="p-4 rounded-4 mt-5" style="background: var(--obsidian-dark); color: white;">
-            <h5 class="fw-bold text-white mb-2">Tertarik dengan Program Ini?</h5>
-            <p class="text-white-50 small mb-3">Dapatkan informasi pendaftaran, kurikulum, dan jadwal seleksi dengan menghubungi tim layanan UIS.</p>
-            <div class="d-flex flex-wrap gap-2">
-              @if($layanan->link)
-                <a href="{{ $layanan->link }}" target="_blank" rel="noopener noreferrer" class="btn-primary-hero" style="font-size: 13.5px; padding: 10px 20px; background: #046B26; color: #ffffff; border:none;">
-                  <i class="bi bi-box-arrow-up-right"></i> Website Resmi Prodi
-                </a>
+    <!-- 2. LAYANAN KAMI (GRID 4 KOLOM × 2 BARIS) -->
+    @if(!empty($layananKami))
+    <div class="mb-5" data-aos="fade-up">
+      <div class="text-center mb-4">
+        <h3 class="fw-bold text-dark mb-1" style="font-size: 20px; letter-spacing: 0.5px;">LAYANAN KAMI</h3>
+        <div class="divider-line centered"></div>
+      </div>
+      <div class="row g-3">
+        @foreach($layananKami as $lk)
+          @php
+            $lkUrl = trim($lk['url'] ?? '#') ?: '#';
+            $lkExt = str_starts_with($lkUrl, 'http://') || str_starts_with($lkUrl, 'https://');
+          @endphp
+          <div class="col-6 col-md-4 col-lg-3">
+            <a href="{{ $lkUrl }}" @if($lkExt) target="_blank" rel="noopener noreferrer" @endif class="prodi-layanan-tile">
+              <span>{{ $lk['label'] }}</span>
+              <i class="bi {{ $lk['icon'] ?? 'bi-grid-fill' }}"></i>
+            </a>
+          </div>
+        @endforeach
+      </div>
+    </div>
+    @endif
+
+    <!-- 3. SAMBUTAN KAPRODI + VISI/MISI/TUJUAN (KIRI) & SIDEBAR INFORMASI PRODI (KANAN) -->
+    <div class="row g-4 mb-5" data-aos="fade-up">
+      <!-- KOLOM KIRI (8) -->
+      <div class="col-lg-8">
+        <div class="prodi-panel-card p-4 h-100">
+          <!-- Profil & Sambutan Kaprodi -->
+          <div class="row g-4 align-items-start mb-4 pb-4 border-bottom">
+            <div class="col-sm-auto text-center">
+              @if(!empty($layanan->foto_kaprodi))
+                <img src="{{ asset('storage/' . $layanan->foto_kaprodi) }}" alt="{{ $layanan->nama_kaprodi ?? 'Ketua Program Studi' }}" class="kaprodi-photo">
+              @else
+                <div class="kaprodi-photo d-flex flex-column align-items-center justify-content-center mx-auto" style="background: #f5ecf9; color: var(--uis-purple, #823ca2);">
+                  <i class="bi bi-person-badge-fill" style="font-size: 56px;"></i>
+                  <small class="fw-semibold mt-1">Foto Kaprodi</small>
+                </div>
               @endif
-              <a href="{{ route('homepage.kontak') }}" class="btn-primary-hero" style="font-size: 13.5px; padding: 10px 20px;">
-                <i class="bi bi-envelope"></i> Hubungi Kami
-              </a>
-              <a href="{{ route('homepage.layanan') }}" class="btn-outline-hero" style="font-size: 13.5px; padding: 10px 20px;">
-                <i class="bi bi-arrow-left"></i> Kembali ke Daftar
-              </a>
+              <div class="mt-2 fw-bold text-dark small" style="max-width: 170px;">
+                {{ $layanan->nama_kaprodi ?: 'Ketua Program Studi' }}
+              </div>
+              <div class="text-muted" style="font-size: 11.5px;">
+                {{ $layanan->jabatan_kaprodi ?: 'Ketua Program Studi' }}
+              </div>
+            </div>
+            <div class="col-sm">
+              <div class="badge rounded-pill px-3 py-1 mb-2" style="background: rgba(255, 156, 0, 0.15); color: #b45309; font-size: 11.5px;">
+                <i class="bi bi-chat-quote-fill me-1"></i> Sambutan Ketua Program Studi
+              </div>
+              <h4 class="fw-bold text-dark mb-2" style="font-size: 18px;">
+                {{ $layanan->judul }}
+              </h4>
+              <div class="text-muted" style="font-size: 14px; line-height: 1.8; text-align: justify;">
+                {!! nl2br(e($layanan->sambutan_kaprodi ?: 'Selamat datang di ' . $layanan->judul . ' Fakultas Ilmu Kesehatan. Kami berkomitmen mencetak lulusan yang unggul, profesional, berintegritas, serta mampu berkontribusi nyata dalam pengembangan ilmu kesehatan di tingkat nasional dan internasional.')) !!}
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Tabs: Visi | Misi | Tujuan -->
+          <div class="vmt-tab-bar mb-3" role="tablist">
+            <button type="button" class="vmt-tab-btn active" data-vmt-target="vmt-visi">Visi</button>
+            <button type="button" class="vmt-tab-btn" data-vmt-target="vmt-misi">Misi</button>
+            <button type="button" class="vmt-tab-btn" data-vmt-target="vmt-tujuan">Tujuan</button>
+          </div>
+
+          <div class="p-3 rounded-3 bg-light border">
+            <div id="vmt-visi" class="vmt-panel prodi-fade-in">
+              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-eye-fill me-1" style="color: var(--uis-purple, #823ca2);"></i> Visi Program Studi</h6>
+              <p class="mb-0 text-dark" style="line-height: 1.8; font-size: 14.5px; text-align: justify;">
+                {{ $layanan->visi ?: 'Menjadi program studi kesehatan yang unggul, inovatif, dan berdaya saing global dalam pengembangan ilmu pengetahuan, teknologi, serta pelayanan kesehatan masyarakat.' }}
+              </p>
+            </div>
+
+            <div id="vmt-misi" class="vmt-panel d-none prodi-fade-in">
+              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-rocket-takeoff-fill me-1" style="color: var(--uis-purple, #823ca2);"></i> Misi Program Studi</h6>
+              <ol class="mb-0 ps-3 text-dark" style="line-height: 1.8; font-size: 14px;">
+                @foreach($misiItems as $misi)
+                  <li class="mb-1">{{ $misi }}</li>
+                @endforeach
+              </ol>
+            </div>
+
+            <div id="vmt-tujuan" class="vmt-panel d-none prodi-fade-in">
+              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-bullseye me-1" style="color: var(--uis-purple, #823ca2);"></i> Tujuan Program Studi</h6>
+              <ul class="mb-0 ps-3 text-dark" style="line-height: 1.8; font-size: 14px;">
+                @foreach($tujuanItems as $tujuan)
+                  <li class="mb-1">{{ $tujuan }}</li>
+                @endforeach
+              </ul>
             </div>
           </div>
         </div>
       </div>
 
-    </div>
-  </div>
-</section>
+      <!-- KOLOM KANAN (4) — SIDEBAR INFORMASI -->
+      <div class="col-lg-4">
+        <div class="prodi-panel-card p-4 h-100 d-flex flex-column gap-4">
+          <!-- Akreditasi -->
+          <div>
+            <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
+              <i class="bi bi-patch-check-fill" style="color: var(--uis-purple, #823ca2);"></i> Akreditasi
+            </h6>
+            <div class="p-3 rounded-3 border" style="background: #faf5fc;">
+              <div class="fw-bold" style="color: var(--uis-purple, #823ca2); font-size: 15px;">
+                {{ $layanan->akreditasi_status ?: 'Terakreditasi (LAM-PTKes)' }}
+              </div>
+              @if(!empty($layanan->akreditasi_sk))
+                <small class="text-muted d-block mt-1">{{ $layanan->akreditasi_sk }}</small>
+              @endif
+            </div>
+          </div>
 
+          <!-- Informasi Program Studi -->
+          <div class="border-top pt-3">
+            <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+              <i class="bi bi-info-circle-fill" style="color: var(--uis-purple, #823ca2);"></i> Informasi Program Studi
+            </h6>
+            <ul class="list-unstyled mb-0 small d-flex flex-column gap-2">
+              <li class="d-flex justify-content-between border-bottom pb-2">
+                <span class="text-muted">Jenjang</span>
+                <strong class="text-dark">{{ $layanan->jenjang ?: (str_contains(strtoupper($layanan->judul), 'S2') ? 'Magister (S2)' : 'Sarjana (S1)') }}</strong>
+              </li>
+              <li class="d-flex justify-content-between border-bottom pb-2">
+                <span class="text-muted">Gelar Lulusan</span>
+                <strong class="text-dark">{{ $layanan->gelar ?: '-' }}</strong>
+              </li>
+              <li class="d-flex justify-content-between border-bottom pb-2">
+                <span class="text-muted">Masa Studi</span>
+                <strong class="text-dark">{{ $layanan->masa_studi ?: (str_contains(strtoupper($layanan->judul), 'S2') ? '4 Semester (2 Tahun)' : '8 Semester (4 Tahun)') }}</strong>
+              </li>
+              <li class="d-flex justify-content-between">
+                <span class="text-muted">Total Beban Studi</span>
+                <strong class="text-dark">{{ $totalSks }} SKS ({{ $totalMatakuliah }} MK)</strong>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Peluang Karir -->
+          <div class="border-top pt-3">
+            <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
+              <i class="bi bi-briefcase-fill" style="color: var(--uis-purple, #823ca2);"></i> Peluang Karir Lulusan
+            </h6>
+            <ul class="list-unstyled mb-0 small d-flex flex-column gap-2">
+              @foreach($karirItems as $karir)
+                <li class="d-flex align-items-start gap-2 text-muted">
+                  <i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color: var(--uis-yellow, #ff9c00);"></i>
+                  <span>{{ $karir }}</span>
+                </li>
+              @endforeach
+            </ul>
+          </div>
+
+          <!-- Pendaftaran / Kontak -->
+          <div class="border-top pt-3 mt-auto">
+            <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
+              <i class="bi bi-envelope-paper-fill" style="color: var(--uis-purple, #823ca2);"></i> Informasi Pendaftaran
+            </h6>
+            <p class="small text-muted mb-3">
+              {{ $layanan->info_kontak_deskripsi ?: 'Dapatkan informasi lengkap mengenai pendaftaran mahasiswa baru, jadwal seleksi, dan program beasiswa FIKES.' }}
+            </p>
+            <a href="{{ $layanan->link_pendaftaran ?: route('homepage.kontak') }}"
+               @if(!empty($layanan->link_pendaftaran) && str_starts_with($layanan->link_pendaftaran, 'http')) target="_blank" rel="noopener noreferrer" @endif
+               class="btn btn-sm w-100 rounded-pill fw-bold text-white py-2" style="background: var(--uis-purple, #823ca2);">
+              <i class="bi bi-pencil-square me-1"></i> Daftar / Hubungi Kami
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. STRIP 3 KEUNGGULAN + BOX CTA -->
+    <div class="prodi-panel-card p-4 mb-5" data-aos="fade-up">
+      <div class="row g-3 align-items-stretch">
+        @foreach(array_slice($keunggulanStrip, 0, 3) as $ks)
+          <div class="col-md-4 col-lg-3">
+            <div class="prodi-strip-card">
+              <i class="bi {{ $ks['icon'] ?? 'bi-award-fill' }}"></i>
+              <h6 class="fw-bold text-white mb-1">{{ $ks['judul'] ?? '' }}</h6>
+              <p class="small mb-0 text-white-50" style="font-size: 12.5px;">{{ $ks['subjudul'] ?? '' }}</p>
+            </div>
+          </div>
+        @endforeach
+        <div class="col-lg-3">
+          <div class="prodi-cta-box">
+            <h5 class="fw-bold text-dark mb-2" style="font-size: 17px;">
+              {{ $layanan->cta_judul ?: 'Tertarik Bergabung Bersama Kami?' }}
+            </h5>
+            <p class="small text-muted mb-3">Mulai langkah karir kesehatan profesional Anda di Fakultas Ilmu Kesehatan.</p>
+            <div>
+              <a href="{{ $layanan->cta_button_url ?: route('homepage.kontak') }}"
+                 @if(!empty($layanan->cta_button_url) && str_starts_with($layanan->cta_button_url, 'http')) target="_blank" rel="noopener noreferrer" @endif
+                 class="btn btn-sm rounded-pill px-4 fw-bold text-white" style="background: var(--uis-purple, #823ca2);">
+                {{ $layanan->cta_button_text ?: 'Daftar Sekarang' }} <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. FASILITAS & LABORATORIUM (VERTICAL TABS KIRI + GALERI KANAN) -->
+    @if(!empty($fasilitasItems))
+    <div id="fasilitas-prodi" class="mb-5" data-aos="fade-up">
+      <div class="row g-3 align-items-end mb-4">
+        <div class="col-lg-6">
+          <span class="badge rounded-pill px-3 py-1 mb-2" style="background: rgba(130, 60, 162, 0.12); color: var(--uis-purple, #823ca2); font-size: 12px;">
+            <i class="bi bi-building-check me-1"></i> Fasilitas & Laboratorium
+          </span>
+          <h3 class="fw-bold text-dark mb-0" style="font-size: 24px; line-height: 1.35;">
+            {{ $layanan->fasilitas_judul ?: 'Tumbuh Bersama, Terhubung Lebih Erat, dan Berkembang Dalam Kebersamaan.' }}
+          </h3>
+        </div>
+        <div class="col-lg-6">
+          <p class="text-muted small mb-0" style="line-height: 1.75;">
+            {{ $layanan->fasilitas_deskripsi ?: 'Berbagai fasilitas praktikum, laboratorium modern, dan ruang belajar disiapkan untuk menunjang kompetensi mahasiswa secara optimal.' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="prodi-panel-card overflow-hidden">
+        <div class="row g-0">
+          <div class="col-md-4 col-lg-3" style="background: var(--uis-purple, #823ca2);">
+            <div class="d-flex flex-column h-100">
+              @foreach($fasilitasItems as $fi => $fas)
+                <button type="button" class="fasilitas-tab-btn {{ $fi === 0 ? 'active' : '' }}" data-fas-target="fas-panel-{{ $fi }}">
+                  <i class="bi bi-chevron-right me-1 small"></i> {{ $fas['nama'] }}
+                </button>
+              @endforeach
+            </div>
+          </div>
+          <div class="col-md-8 col-lg-9 p-4 bg-white">
+            @foreach($fasilitasItems as $fi => $fas)
+              <div id="fas-panel-{{ $fi }}" class="fas-panel {{ $fi === 0 ? '' : 'd-none' }} prodi-fade-in">
+                <div class="row g-3 align-items-center">
+                  <div class="col-lg-7">
+                    @if(!empty($fas['foto']))
+                      <img src="{{ asset('storage/' . $fas['foto']) }}" alt="{{ $fas['nama'] }}" class="w-100 rounded-3 shadow-sm" style="height: 280px; object-fit: cover;">
+                    @else
+                      <div class="w-100 rounded-3 d-flex flex-column align-items-center justify-content-center text-white" style="height: 280px; background: linear-gradient(135deg, var(--uis-purple, #823ca2), var(--uis-purple-dark, #652c80));">
+                        <i class="bi bi-hospital-fill" style="font-size: 52px; color: var(--uis-yellow, #ff9c00);"></i>
+                        <div class="fw-bold mt-2">{{ $fas['nama'] }}</div>
+                      </div>
+                    @endif
+                  </div>
+                  <div class="col-lg-5">
+                    <span class="badge rounded-pill mb-2" style="background: rgba(255, 156, 0, 0.16); color: #b45309;">Fasilitas Prodi</span>
+                    <h5 class="fw-bold text-dark mb-2">{{ $fas['nama'] }}</h5>
+                    <p class="text-muted small mb-0" style="line-height: 1.8;">
+                      {{ $fas['deskripsi'] ?: 'Fasilitas penunjang pembelajaran dan praktikum mahasiswa ' . $layanan->judul . '.' }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      </div>
+    </div>
+    @endif
+
+    <!-- 6. KURIKULUM & MATA KULIAH PROGRAM STUDI (SINKRON OTOMATIS) -->
+    <div id="kurikulum-prodi" class="mb-4" data-aos="fade-up">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <span class="badge rounded-pill px-3 py-1 mb-1" style="background: rgba(130, 60, 162, 0.12); color: var(--uis-purple, #823ca2); font-size: 12px;">
+            <i class="bi bi-journal-bookmark-fill me-1"></i> Struktur Kurikulum
+          </span>
+          <h3 class="fw-bold text-dark mb-0" style="font-size: 22px;">Daftar Mata Kuliah {{ $layanan->judul }}</h3>
+        </div>
+        <div class="text-muted small fw-semibold">
+          Total Beban Studi: <span class="text-dark">{{ $totalSks }} SKS</span> &bull; Total Mata Kuliah: <span class="text-dark">{{ $totalMatakuliah }} MK</span>
+        </div>
+      </div>
+
+      <!-- Filter Kategori Mata Kuliah Tanpa Refresh -->
+      <div class="kurikulum-filter-bar">
+        <button type="button" class="kurikulum-filter-btn active" data-mk-filter="all">
+          <i class="bi bi-grid-fill me-1"></i> Semua Mata Kuliah
+        </button>
+        <button type="button" class="kurikulum-filter-btn" data-mk-filter="wajib">
+          <i class="bi bi-check-circle-fill me-1"></i> Mata Kuliah Wajib
+        </button>
+        <button type="button" class="kurikulum-filter-btn" data-mk-filter="pilihan">
+          <i class="bi bi-bookmark-star-fill me-1"></i> Mata Kuliah Pilihan
+        </button>
+      </div>
+
+      <div class="kurikulum-table-card">
+        <div class="table-responsive">
+          <table class="table table-kurikulum mb-0">
+            <thead>
+              <tr>
+                <th style="width: 6%;">No</th>
+                <th style="width: 15%;">Kode MK</th>
+                <th>Nama Matakuliah</th>
+                <th style="width: 11%;">Semester</th>
+                <th style="width: 11%;">Jumlah SKS</th>
+                <th style="width: 14%;">RPS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if($coursesBySemester->count() > 0)
+                @foreach($coursesBySemester as $sem => $courseList)
+                  <tr class="semester-heading-row" data-sem-group="{{ $sem }}">
+                    <td colspan="6">
+                      <div class="d-flex align-items-center justify-content-between">
+                        <span><i class="bi bi-calendar3 me-2 text-primary"></i>SEMESTER {{ $romawi[$sem] ?? $sem }}</span>
+                        <span class="badge bg-secondary font-monospace fw-normal" style="font-size: 11px;">
+                          Subtotal: {{ $courseList->sum('sks') }} SKS
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+
+                  @foreach($courseList as $idx => $course)
+                    @php
+                      $katNorm = strtolower(trim($course->kategori ?? 'wajib'));
+                      $katType = str_contains($katNorm, 'pilih') ? 'pilihan' : 'wajib';
+                    @endphp
+                    <tr class="mk-item-row" data-mk-type="{{ $katType }}" data-sem-parent="{{ $sem }}">
+                      <td class="text-center fw-semibold text-muted">{{ $idx + 1 }}</td>
+                      <td class="text-center font-monospace fw-bold text-dark">{{ $course->kode_mk }}</td>
+                      <td>
+                        <span class="fw-bold text-dark">{{ $course->nama_mk }}</span>
+                        @if($course->kategori && $course->kategori !== 'Wajib')
+                          <span class="badge bg-light text-secondary border ms-1" style="font-size: 10px;">{{ $course->kategori }}</span>
+                        @endif
+                        @if(!empty($course->deskripsi))
+                          <small class="text-muted d-block mt-1" style="font-size: 11.5px;">{{ strip_tags(html_entity_decode($course->deskripsi)) }}</small>
+                        @endif
+                      </td>
+                      <td class="text-center fw-bold">{{ $course->semester_romawi }}</td>
+                      <td class="text-center">
+                        <span class="badge bg-warning text-dark px-2 py-1 fw-bold" style="font-size: 12px;">{{ $course->sks }}</span>
+                      </td>
+                      <td class="text-center">
+                        @if(!empty($course->rps_url))
+                          <a href="{{ $course->rps_url }}" target="_blank" class="btn-rps-download">
+                            <i class="bi bi-download"></i> Download
+                          </a>
+                        @else
+                          <button class="btn btn-sm btn-light border text-muted rounded-pill px-3 py-1" style="font-size: 11px;" disabled>
+                            <i class="bi bi-file-earmark-text me-1"></i> RPS
+                          </button>
+                        @endif
+                      </td>
+                    </tr>
+                  @endforeach
+                @endforeach
+              @else
+                <tr>
+                  <td colspan="6" class="text-center py-5">
+                    <i class="bi bi-journal-x fs-1 text-muted d-block mb-2"></i>
+                    <h6 class="fw-bold text-dark">Data Kurikulum Belum Tersedia</h6>
+                    <p class="text-muted small mb-0">Daftar mata kuliah untuk {{ $layanan->judul }} akan segera diperbarui.</p>
+                  </td>
+                </tr>
+              @endif
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // 1. Interactive Visi / Misi / Tujuan Tabs
+  document.querySelectorAll('.vmt-tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-vmt-target');
+      document.querySelectorAll('.vmt-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.vmt-panel').forEach(function (p) {
+        p.classList.toggle('d-none', p.id !== target);
+      });
+    });
+  });
+
+  // 2. Interactive Fasilitas Vertical Tabs
+  document.querySelectorAll('.fasilitas-tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-fas-target');
+      document.querySelectorAll('.fasilitas-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.fas-panel').forEach(function (p) {
+        p.classList.toggle('d-none', p.id !== target);
+      });
+    });
+  });
+
+  // 3. Interactive Kurikulum Filter (Semua / Wajib / Pilihan)
+  document.querySelectorAll('.kurikulum-filter-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var filter = btn.getAttribute('data-mk-filter');
+      document.querySelectorAll('.kurikulum-filter-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+
+      var rows = document.querySelectorAll('.mk-item-row');
+      var visibleSems = {};
+      rows.forEach(function (row) {
+        var type = row.getAttribute('data-mk-type');
+        var show = (filter === 'all' || type === filter);
+        row.classList.toggle('d-none', !show);
+        if (show) {
+          visibleSems[row.getAttribute('data-sem-parent')] = true;
+        }
+      });
+
+      document.querySelectorAll('.semester-heading-row[data-sem-group]').forEach(function (head) {
+        var sem = head.getAttribute('data-sem-group');
+        head.classList.toggle('d-none', !visibleSems[sem]);
+      });
+    });
+  });
+});
+</script>
 @endsection
