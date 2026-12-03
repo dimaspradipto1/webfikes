@@ -119,6 +119,8 @@ class LayananController extends Controller
         $layananKami = ! empty($layanan->layanan_kami) ? $layanan->layanan_kami : Layanan::defaultLayananKami();
         $keunggulanStrip = ! empty($layanan->keunggulan_strip) ? $layanan->keunggulan_strip : Layanan::defaultKeunggulanStrip();
         $fasilitasItems = ! empty($layanan->fasilitas_items) ? $layanan->fasilitas_items : Layanan::defaultFasilitasItems();
+        $pengumumanItems = ! empty($layanan->pengumuman_items) ? $layanan->pengumuman_items : [];
+        $epedomanItems = ! empty($layanan->epedoman_items) ? $layanan->epedoman_items : Layanan::defaultEpedomanItems($layanan->judul);
         $prodiCourses = $layanan->kurikulums()->where('is_active', true)->orderBy('semester')->orderBy('urutan')->get();
         $jumlahKurikulum = $prodiCourses->count();
 
@@ -127,6 +129,8 @@ class LayananController extends Controller
             'layananKami',
             'keunggulanStrip',
             'fasilitasItems',
+            'pengumumanItems',
+            'epedomanItems',
             'prodiCourses',
             'jumlahKurikulum'
         ));
@@ -170,6 +174,13 @@ class LayananController extends Controller
             'keunggulan_strip' => ['nullable', 'array'],
             'fasilitas_items' => ['nullable', 'array'],
             'fasilitas_fotos.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
+            'pengumuman_items' => ['nullable', 'array'],
+            'epedoman_items' => ['nullable', 'array'],
+            'epedoman_files.*' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:20480'],
+            'esurat_judul' => ['nullable', 'string', 'max:255'],
+            'esurat_deskripsi' => ['nullable', 'string'],
+            'esurat_button_text' => ['nullable', 'string', 'max:100'],
+            'esurat_url' => ['nullable', 'string', 'max:500'],
         ]);
 
         if ($request->hasFile('gambar_banner')) {
@@ -252,8 +263,47 @@ class LayananController extends Controller
             ];
         }
         $validated['fasilitas_items'] = $fasilitasItems;
-
         unset($validated['fasilitas_fotos']);
+
+        // Normalize Pengumuman Items
+        $pengumumanItems = [];
+        foreach ($request->input('pengumuman_items', []) as $item) {
+            $judul = trim($item['judul'] ?? '');
+            if ($judul === '') {
+                continue;
+            }
+            $pengumumanItems[] = [
+                'judul' => $judul,
+                'tanggal' => trim($item['tanggal'] ?? ''),
+                'url' => trim($item['url'] ?? '#') ?: '#',
+            ];
+        }
+        $validated['pengumuman_items'] = $pengumumanItems;
+
+        // Normalize E-Pedoman & Panduan Items + optional PDF/DOC upload
+        $epedomanItems = [];
+        $uploadedEpedomanFiles = $request->file('epedoman_files', []);
+        foreach ($request->input('epedoman_items', []) as $idx => $item) {
+            $judul = trim($item['judul'] ?? '');
+            if ($judul === '') {
+                continue;
+            }
+            $filePath = $item['existing_file'] ?? null;
+            if (! empty($uploadedEpedomanFiles[$idx])) {
+                if ($filePath && Storage::disk('public')->exists($filePath)) {
+                    Storage::disk('public')->delete($filePath);
+                }
+                $filePath = $uploadedEpedomanFiles[$idx]->store('prodi/epedoman', 'public');
+            }
+            $epedomanItems[] = [
+                'judul' => $judul,
+                'deskripsi' => trim($item['deskripsi'] ?? ''),
+                'file' => $filePath,
+                'url' => trim($item['url'] ?? ''),
+            ];
+        }
+        $validated['epedoman_items'] = $epedomanItems;
+        unset($validated['epedoman_files']);
 
         $layanan->update($validated);
 

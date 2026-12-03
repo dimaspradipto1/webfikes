@@ -9,6 +9,20 @@
   $layananKami = !empty($layanan->layanan_kami) ? $layanan->layanan_kami : \App\Models\Layanan::defaultLayananKami();
   $keunggulanStrip = !empty($layanan->keunggulan_strip) ? $layanan->keunggulan_strip : \App\Models\Layanan::defaultKeunggulanStrip();
   $fasilitasItems = !empty($layanan->fasilitas_items) ? $layanan->fasilitas_items : \App\Models\Layanan::defaultFasilitasItems();
+  $epedomanItems = !empty($layanan->epedoman_items) ? $layanan->epedoman_items : \App\Models\Layanan::defaultEpedomanItems($layanan->judul);
+
+  $pengumumanDisplay = !empty($layanan->pengumuman_items)
+      ? collect($layanan->pengumuman_items)
+      : (isset($fallbackAnnouncements) && $fallbackAnnouncements->count() > 0
+          ? $fallbackAnnouncements->map(fn($n) => [
+              'judul' => $n->title,
+              'tanggal' => ($n->published_at ?? $n->created_at)?->translatedFormat('d F Y') ?? '',
+              'url' => route('homepage.news.detail', $n->slug),
+            ])
+          : collect([
+              ['judul' => 'Pengumuman UTS (Mahasiswa) T.A 2026/2027 Gasal', 'tanggal' => '17 Oktober 2026', 'url' => route('homepage.news')],
+              ['judul' => 'Pengumuman UTS (Dosen) T.A 2026/2027 Gasal', 'tanggal' => '17 Oktober 2026', 'url' => route('homepage.news')],
+            ]));
 
   $misiItems = !empty($layanan->misi)
       ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', strip_tags(html_entity_decode($layanan->misi))))))
@@ -212,6 +226,58 @@
     background: var(--uis-purple-dark, #652c80) !important;
     color: #ffffff !important;
   }
+  .prodi-pengumuman-item {
+    display: block;
+    background: #e9ecef;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .prodi-pengumuman-item:hover {
+    background: #f5ecf9;
+    border-color: var(--uis-purple, #823ca2);
+    transform: translateY(-2px);
+  }
+  .prodi-epedoman-list {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .prodi-epedoman-item {
+    border-bottom: 1px solid #dee2e6;
+  }
+  .prodi-epedoman-item:last-child {
+    border-bottom: none;
+  }
+  .prodi-epedoman-btn {
+    width: 100%;
+    text-align: left;
+    background: #ffffff;
+    border: none;
+    padding: 11px 14px;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .prodi-epedoman-btn:hover,
+  .prodi-epedoman-btn.active {
+    background: #faf5fc;
+    color: var(--uis-purple, #823ca2);
+  }
+  .prodi-epedoman-body {
+    background: #f8fafc;
+    padding: 12px 14px 14px 36px;
+    font-size: 13px;
+    color: #475569;
+    border-top: 1px solid #edf2f7;
+  }
   .prodi-fade-in {
     animation: prodiFadeSlide 0.25s ease both;
   }
@@ -400,110 +466,81 @@
         </div>
       </div>
 
-      <!-- KOLOM KANAN (4) — SIDEBAR INFORMASI -->
+      <!-- KOLOM KANAN (4) — SIDEBAR PENGUMUMAN, E-PEDOMAN & E-SURAT -->
       <div class="col-lg-4">
         <div class="prodi-panel-card p-4 h-100 d-flex flex-column gap-4">
-          <!-- Akreditasi -->
+
+          <!-- 1. Pengumuman -->
           <div>
-            <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
-              <i class="bi bi-patch-check-fill" style="color: var(--uis-purple, #823ca2);"></i> Akreditasi
-            </h6>
-            <div class="p-3 rounded-3 border" style="background: #faf5fc;">
-              <div class="fw-bold" style="color: var(--uis-purple, #823ca2); font-size: 15px;">
-                {{ $layanan->akreditasi_status ?: 'Terakreditasi (LAM-PTKes)' }}
-              </div>
-              @if(!empty($layanan->akreditasi_sk))
-                <small class="text-muted d-block mt-1">{{ $layanan->akreditasi_sk }}</small>
-              @endif
-              @if(!empty($layanan->akreditasi_link))
-                <a href="{{ $layanan->akreditasi_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm mt-2 rounded-pill px-3 fw-semibold text-white" style="background: var(--uis-yellow, #ff9c00); font-size: 11.5px;">
-                  <i class="bi bi-file-earmark-arrow-down me-1"></i> Unduh Sertifikat
+            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2" style="font-size: 18px;">
+              <i class="bi bi-file-earmark-text-fill" style="color: var(--uis-purple, #823ca2); font-size: 20px;"></i> Pengumuman
+            </h5>
+            <div class="d-flex flex-column gap-2">
+              @foreach($pengumumanDisplay as $pg)
+                @php
+                  $pgUrl = trim($pg['url'] ?? '#') ?: '#';
+                  $pgExt = str_starts_with($pgUrl, 'http://') || str_starts_with($pgUrl, 'https://');
+                @endphp
+                <a href="{{ $pgUrl }}" @if($pgExt) target="_blank" rel="noopener noreferrer" @endif class="prodi-pengumuman-item">
+                  <div class="fw-semibold text-dark" style="font-size: 13px; line-height: 1.4;">{{ $pg['judul'] }}</div>
+                  @if(!empty($pg['tanggal']))
+                    <div class="text-muted mt-1" style="font-size: 11.5px;">{{ $pg['tanggal'] }}</div>
+                  @endif
                 </a>
-              @endif
+              @endforeach
             </div>
           </div>
 
-          <!-- Informasi Program Studi -->
-          <div class="border-top pt-3">
-            <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-              <i class="bi bi-info-circle-fill" style="color: var(--uis-purple, #823ca2);"></i> Informasi Program Studi
-            </h6>
-            <ul class="list-unstyled mb-0 small d-flex flex-column gap-2">
-              <li class="d-flex justify-content-between border-bottom pb-2">
-                <span class="text-muted">Jenjang</span>
-                <strong class="text-dark">{{ $layanan->jenjang ?: (str_contains(strtoupper($layanan->judul), 'S2') ? 'Magister (S2)' : 'Sarjana (S1)') }}</strong>
-              </li>
-              <li class="d-flex justify-content-between border-bottom pb-2">
-                <span class="text-muted">Gelar Lulusan</span>
-                <strong class="text-dark">{{ $layanan->gelar ?: '-' }}</strong>
-              </li>
-              <li class="d-flex justify-content-between border-bottom pb-2">
-                <span class="text-muted">Masa Studi</span>
-                <strong class="text-dark">{{ $layanan->masa_studi ?: (str_contains(strtoupper($layanan->judul), 'S2') ? '4 Semester (2 Tahun)' : '8 Semester (4 Tahun)') }}</strong>
-              </li>
-              <li class="d-flex justify-content-between">
-                <span class="text-muted">Total Beban Studi</span>
-                <strong class="text-dark">{{ $totalSks }} SKS ({{ $totalMatakuliah }} MK)</strong>
-              </li>
-            </ul>
-          </div>
-
-          @if(!empty($konsentrasiItems))
-          <!-- Konsentrasi / Peminatan -->
-          <div class="border-top pt-3">
-            <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
-              <i class="bi bi-diagram-3-fill" style="color: var(--uis-purple, #823ca2);"></i> Konsentrasi / Peminatan
-            </h6>
-            <ul class="list-unstyled mb-0 small d-flex flex-column gap-2">
-              @foreach($konsentrasiItems as $kons)
-                <li class="d-flex align-items-start gap-2 text-muted">
-                  <i class="bi bi-dot fs-5 lh-1 flex-shrink-0" style="color: var(--uis-purple, #823ca2);"></i>
-                  <span>{{ $kons }}</span>
-                </li>
+          <!-- 2. E-Pedoman dan Panduan -->
+          <div>
+            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2" style="font-size: 18px;">
+              <i class="bi bi-file-earmark-richtext-fill" style="color: var(--uis-purple, #823ca2); font-size: 20px;"></i> E-Pedoman dan Panduan
+            </h5>
+            <div class="prodi-epedoman-list">
+              @foreach($epedomanItems as $ei => $ep)
+                @php
+                  $epLink = !empty($ep['file']) ? asset('storage/' . $ep['file']) : trim($ep['url'] ?? '');
+                  $epHasLink = !empty($epLink) && $epLink !== '#';
+                @endphp
+                <div class="prodi-epedoman-item">
+                  <button type="button" class="prodi-epedoman-btn" data-ep-target="ep-body-{{ $ei }}">
+                    <i class="bi bi-plus-lg ep-plus-icon flex-shrink-0" style="font-size: 13px;"></i>
+                    <span>{{ $ep['judul'] }}</span>
+                  </button>
+                  <div id="ep-body-{{ $ei }}" class="prodi-epedoman-body d-none">
+                    @if(!empty($ep['deskripsi']))
+                      <p class="mb-2" style="line-height: 1.6;">{{ $ep['deskripsi'] }}</p>
+                    @endif
+                    @if($epHasLink)
+                      <a href="{{ $epLink }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm rounded-pill px-3 fw-semibold text-white" style="background: var(--uis-purple, #823ca2); font-size: 12px;">
+                        <i class="bi bi-download me-1"></i> Unduh / Buka Dokumen
+                      </a>
+                    @else
+                      <span class="text-muted small fst-italic">Dokumen segera tersedia.</span>
+                    @endif
+                  </div>
+                </div>
               @endforeach
-            </ul>
-          </div>
-          @endif
-
-          <!-- Peluang Karir -->
-          <div class="border-top pt-3">
-            <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
-              <i class="bi bi-briefcase-fill" style="color: var(--uis-purple, #823ca2);"></i> Peluang Karir Lulusan
-            </h6>
-            <ul class="list-unstyled mb-0 small d-flex flex-column gap-2">
-              @foreach($karirItems as $karir)
-                <li class="d-flex align-items-start gap-2 text-muted">
-                  <i class="bi bi-check-circle-fill mt-1 flex-shrink-0" style="color: var(--uis-yellow, #ff9c00);"></i>
-                  <span>{{ $karir }}</span>
-                </li>
-              @endforeach
-            </ul>
+            </div>
           </div>
 
-          <!-- Pendaftaran / Kontak -->
-          <div class="border-top pt-3 mt-auto">
-            <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
-              <i class="bi bi-envelope-paper-fill" style="color: var(--uis-purple, #823ca2);"></i> Informasi Pendaftaran
-            </h6>
-            <p class="small text-muted mb-2">
-              {{ $layanan->info_kontak_deskripsi ?: 'Dapatkan informasi lengkap mengenai pendaftaran mahasiswa baru, jadwal seleksi, dan program beasiswa FIKES.' }}
+          <!-- 3. E-Surat -->
+          <div class="mt-auto">
+            <h5 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2" style="font-size: 18px;">
+              <i class="bi bi-newspaper" style="color: var(--uis-purple, #823ca2); font-size: 20px;"></i> {{ $layanan->esurat_judul ?: 'E-Surat' }}
+            </h5>
+            <p class="small text-muted mb-3" style="line-height: 1.7;">
+              {{ $layanan->esurat_deskripsi ?: 'Bagi mahasiswa Fakultas Ilmu Kesehatan yang ingin mengajukan surat izin penelitian untuk Kerja Praktek (KP) serta pengajuan Judul Skripsi, silakan mengklik tautan di bawah ini.' }}
             </p>
-            @if(!empty($layanan->kontak_email) || !empty($layanan->kontak_telepon))
-              <div class="small text-muted mb-3 d-flex flex-column gap-1">
-                @if(!empty($layanan->kontak_email))
-                  <div><i class="bi bi-envelope me-1" style="color: var(--uis-purple, #823ca2);"></i> {{ $layanan->kontak_email }}</div>
-                @endif
-                @if(!empty($layanan->kontak_telepon))
-                  <div><i class="bi bi-telephone me-1" style="color: var(--uis-purple, #823ca2);"></i> {{ $layanan->kontak_telepon }}</div>
-                @endif
-              </div>
-            @endif
-            <a href="{{ $layanan->link_pendaftaran ?: route('homepage.kontak') }}"
-               @if(!empty($layanan->link_pendaftaran) && str_starts_with($layanan->link_pendaftaran, 'http')) target="_blank" rel="noopener noreferrer" @endif
-               class="btn btn-sm w-100 rounded-pill fw-bold text-white py-2" style="background: var(--uis-purple, #823ca2);">
-              <i class="bi bi-pencil-square me-1"></i> Daftar / Hubungi Kami
+            @php
+              $esuratUrl = trim($layanan->esurat_url ?? '') ?: route('homepage.kontak');
+              $esuratExt = str_starts_with($esuratUrl, 'http://') || str_starts_with($esuratUrl, 'https://');
+            @endphp
+            <a href="{{ $esuratUrl }}" @if($esuratExt) target="_blank" rel="noopener noreferrer" @endif class="btn btn-sm rounded-2 px-4 py-2 fw-bold text-white" style="background: var(--uis-purple, #823ca2);">
+              {{ $layanan->esurat_button_text ?: 'Klik Disini >' }}
             </a>
           </div>
+
         </div>
       </div>
     </div>
@@ -726,7 +763,32 @@
       return;
     }
 
-    // 2. Interactive Fasilitas Vertical Tabs
+    // 2. Interactive E-Pedoman & Panduan Accordion
+    var epBtn = e.target.closest('.prodi-epedoman-btn[data-ep-target]');
+    if (epBtn) {
+      e.preventDefault();
+      var epId = epBtn.getAttribute('data-ep-target');
+      var epBody = document.getElementById(epId);
+      if (!epBody) return;
+      var wasOpen = !epBody.classList.contains('d-none');
+
+      document.querySelectorAll('.prodi-epedoman-body').forEach(function (b) { b.classList.add('d-none'); });
+      document.querySelectorAll('.prodi-epedoman-btn').forEach(function (btnEl) {
+        btnEl.classList.remove('active');
+        var ic = btnEl.querySelector('.ep-plus-icon');
+        if (ic) { ic.classList.remove('bi-dash-lg'); ic.classList.add('bi-plus-lg'); }
+      });
+
+      if (!wasOpen) {
+        epBody.classList.remove('d-none');
+        epBtn.classList.add('active');
+        var icon = epBtn.querySelector('.ep-plus-icon');
+        if (icon) { icon.classList.remove('bi-plus-lg'); icon.classList.add('bi-dash-lg'); }
+      }
+      return;
+    }
+
+    // 3. Interactive Fasilitas Vertical Tabs
     var fasBtn = e.target.closest('.fasilitas-tab-btn[data-fas-target]');
     if (fasBtn) {
       e.preventDefault();

@@ -61,7 +61,7 @@
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-info" type="button" role="tab">
-                        <i class="bi bi-award me-1"></i> 3. Akreditasi & Info Prodi
+                        <i class="bi bi-file-earmark-text me-1"></i> 3. Pengumuman, E-Pedoman & E-Surat
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
@@ -224,57 +224,114 @@
                     </div>
                 </div>
 
-                {{-- TAB 3: AKREDITASI, INFO PRODI, KARIR & KONTAK --}}
+                {{-- TAB 3: PENGUMUMAN, E-PEDOMAN & E-SURAT (SIDEBAR KANAN) --}}
                 <div class="tab-pane fade" id="tab-info" role="tabpanel">
-                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-patch-check-fill me-1"></i> Sidebar Kanan: Akreditasi & Informasi Program Studi</h6>
-                    <div class="row g-3 mb-4">
+                    {{-- A. PENGUMUMAN --}}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-megaphone-fill me-1"></i> 1. Pengumuman Prodi</h6>
+                            <small class="text-muted">Jika dikosongkan, otomatis menampilkan pengumuman terbaru dari Berita kategori Pengumuman.</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddPengumuman">
+                            <i class="bi bi-plus-circle me-1"></i> Tambah Pengumuman
+                        </button>
+                    </div>
+
+                    <div class="row g-3 mb-4" id="pengumumanContainer">
+                        @foreach($pengumumanItems as $pi => $pg)
+                            <div class="col-md-6 pengumuman-row">
+                                <div class="p-3 border rounded-3 bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge bg-primary">Pengumuman #{{ $pi + 1 }}</span>
+                                        <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1">Judul Pengumuman</label>
+                                        <input type="text" name="pengumuman_items[{{ $pi }}][judul]" class="form-control form-control-sm" value="{{ $pg['judul'] ?? '' }}" placeholder="Contoh: Pengumuman UTS (Mahasiswa) T.A 2026/2027 Gasal">
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-5">
+                                            <label class="form-label small mb-1">Tanggal</label>
+                                            <input type="text" name="pengumuman_items[{{ $pi }}][tanggal]" class="form-control form-control-sm" value="{{ $pg['tanggal'] ?? '' }}" placeholder="17 Oktober 2026">
+                                        </div>
+                                        <div class="col-7">
+                                            <label class="form-label small mb-1">Link Detail / File (opsional)</label>
+                                            <input type="text" name="pengumuman_items[{{ $pi }}][url]" class="form-control form-control-sm" value="{{ $pg['url'] ?? '#' }}" placeholder="https://... atau #">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <hr class="my-4">
+
+                    {{-- B. E-PEDOMAN DAN PANDUAN --}}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-pdf-fill me-1"></i> 2. E-Pedoman dan Panduan</h6>
+                            <small class="text-muted">Ditampilkan sebagai daftar accordion bertanda (+) di sidebar kanan halaman Prodi. Bisa upload PDF (maks 20 MB) atau link eksternal.</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddEpedoman">
+                            <i class="bi bi-plus-circle me-1"></i> Tambah Pedoman
+                        </button>
+                    </div>
+
+                    <div class="row g-3 mb-4" id="epedomanContainer">
+                        @foreach($epedomanItems as $ei => $ep)
+                            <div class="col-md-6 epedoman-row">
+                                <div class="p-3 border rounded-3 bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge bg-secondary">Pedoman #{{ $ei + 1 }}</span>
+                                        <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                    <input type="hidden" name="epedoman_items[{{ $ei }}][existing_file]" value="{{ $ep['file'] ?? '' }}">
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1">Judul Pedoman / Panduan</label>
+                                        <input type="text" name="epedoman_items[{{ $ei }}][judul]" class="form-control form-control-sm" value="{{ $ep['judul'] ?? '' }}" placeholder="Contoh: Pedoman Akademik FIKES">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1">Deskripsi Singkat (tampil saat diklik)</label>
+                                        <textarea name="epedoman_items[{{ $ei }}][deskripsi]" rows="2" class="form-control form-control-sm">{{ $ep['deskripsi'] ?? '' }}</textarea>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="form-label small mb-1">Upload File (PDF/DOC, maks 20 MB)</label>
+                                            <input type="file" name="epedoman_files[{{ $ei }}]" class="form-control form-control-sm" accept=".pdf,.doc,.docx">
+                                            @if(!empty($ep['file']))
+                                                <small class="text-success d-block mt-1"><i class="bi bi-check-circle me-1"></i>File terunggah</small>
+                                            @endif
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small mb-1">Atau Link URL / Google Drive</label>
+                                            <input type="text" name="epedoman_items[{{ $ei }}][url]" class="form-control form-control-sm" value="{{ $ep['url'] ?? '' }}" placeholder="https://...">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <hr class="my-4">
+
+                    {{-- C. E-SURAT --}}
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-envelope-paper-fill me-1"></i> 3. E-Surat</h6>
+                    <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Status / Peringkat Akreditasi</label>
-                            <input type="text" name="akreditasi_status" class="form-control" value="{{ old('akreditasi_status', $layanan->akreditasi_status ?? 'Baik Sekali (LAM-PTKes)') }}" placeholder="Contoh: Unggul / Baik Sekali">
+                            <label class="form-label fw-semibold">Judul Seksi E-Surat</label>
+                            <input type="text" name="esurat_judul" class="form-control" value="{{ old('esurat_judul', $layanan->esurat_judul ?? 'E-Surat') }}" placeholder="E-Surat">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Nomor SK & Masa Berlaku Akreditasi</label>
-                            <input type="text" name="akreditasi_sk" class="form-control" value="{{ old('akreditasi_sk', $layanan->akreditasi_sk) }}" placeholder="Contoh: SK LAM-PTKes No. 0123/2025">
+                            <label class="form-label fw-semibold">Teks Tombol</label>
+                            <input type="text" name="esurat_button_text" class="form-control" value="{{ old('esurat_button_text', $layanan->esurat_button_text ?? 'Klik Disini >') }}" placeholder="Klik Disini >">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Link Download Sertifikat Akreditasi</label>
-                            <input type="text" name="akreditasi_link" class="form-control" value="{{ old('akreditasi_link', $layanan->akreditasi_link) }}" placeholder="https://... (opsional)">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Jenjang Pendidikan</label>
-                            <input type="text" name="jenjang" class="form-control" value="{{ old('jenjang', $layanan->jenjang) }}" placeholder="Sarjana (S1) / Magister (S2)">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Gelar Lulusan</label>
-                            <input type="text" name="gelar" class="form-control" value="{{ old('gelar', $layanan->gelar) }}" placeholder="S.K.M. / S.KL. / M.K.M.">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Masa Studi</label>
-                            <input type="text" name="masa_studi" class="form-control" value="{{ old('masa_studi', $layanan->masa_studi ?? '8 Semester (4 Tahun)') }}" placeholder="8 Semester (4 Tahun)">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Konsentrasi / Bidang Peminatan <small class="text-muted">(1 peminatan per baris)</small></label>
-                            <textarea name="konsentrasi" rows="5" class="form-control" placeholder="Kesehatan Lingkungan Industri&#10;Sanitasi & Pengelolaan Limbah&#10;Higiene & Keselamatan Kerja">{{ old('konsentrasi', $layanan->konsentrasi) }}</textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Peluang Karir / Profil Lulusan <small class="text-muted">(1 karir per baris)</small></label>
-                            <textarea name="peluang_karir" rows="5" class="form-control" placeholder="Ahli K3 Umum / HSE Officer&#10;Sanitarian Rumah Sakit&#10;Konsultan Lingkungan / AMDAL&#10;Peneliti Kesehatan Masyarakat">{{ old('peluang_karir', $layanan->peluang_karir) }}</textarea>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Email Resmi Prodi</label>
-                            <input type="text" name="kontak_email" class="form-control" value="{{ old('kontak_email', $layanan->kontak_email) }}" placeholder="prodi@fikes.uis.ac.id">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">No. Telepon / WhatsApp Prodi</label>
-                            <input type="text" name="kontak_telepon" class="form-control" value="{{ old('kontak_telepon', $layanan->kontak_telepon) }}" placeholder="0812-xxxx-xxxx">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Link Tombol Pendaftaran (PMB)</label>
-                            <input type="text" name="link_pendaftaran" class="form-control" value="{{ old('link_pendaftaran', $layanan->link_pendaftaran) }}" placeholder="https://pmb.uis.ac.id atau /kontak">
+                            <label class="form-label fw-semibold">Link URL E-Surat</label>
+                            <input type="text" name="esurat_url" class="form-control" value="{{ old('esurat_url', $layanan->esurat_url ?? '/kontak') }}" placeholder="https://... atau /kontak">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Informasi Pendaftaran / Kontak Singkat</label>
-                            <textarea name="info_kontak_deskripsi" rows="2" class="form-control" placeholder="Hubungi layanan admisi FIKES untuk informasi biaya kuliah, beasiswa, dan jadwal pendaftaran.">{{ old('info_kontak_deskripsi', $layanan->info_kontak_deskripsi) }}</textarea>
+                            <label class="form-label fw-semibold">Deskripsi E-Surat</label>
+                            <textarea name="esurat_deskripsi" rows="3" class="form-control" placeholder="Bagi mahasiswa Fakultas Ilmu Kesehatan yang ingin mengajukan surat izin penelitian untuk Kerja Praktek (KP) serta pengajuan Judul Skripsi, silakan mengklik tautan di bawah ini.">{{ old('esurat_deskripsi', $layanan->esurat_deskripsi ?? 'Bagi mahasiswa Fakultas Ilmu Kesehatan yang ingin mengajukan surat izin penelitian untuk Kerja Praktek (KP) serta pengajuan Judul Skripsi, silakan mengklik tautan di bawah ini.') }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -449,6 +506,71 @@
 document.addEventListener('DOMContentLoaded', function () {
     let lkIndex = {{ count($layananKami) }};
     let fasIndex = {{ count($fasilitasItems) }};
+    let pgIndex = {{ count($pengumumanItems) }};
+    let epIndex = {{ count($epedomanItems) }};
+
+    document.getElementById('btnAddPengumuman')?.addEventListener('click', function () {
+        const container = document.getElementById('pengumumanContainer');
+        const idx = pgIndex++;
+        const col = document.createElement('div');
+        col.className = 'col-md-6 pengumuman-row';
+        col.innerHTML = `
+            <div class="p-3 border rounded-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary">Pengumuman Baru</span>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small mb-1">Judul Pengumuman</label>
+                    <input type="text" name="pengumuman_items[${idx}][judul]" class="form-control form-control-sm" placeholder="Judul pengumuman...">
+                </div>
+                <div class="row g-2">
+                    <div class="col-5">
+                        <label class="form-label small mb-1">Tanggal</label>
+                        <input type="text" name="pengumuman_items[${idx}][tanggal]" class="form-control form-control-sm" placeholder="17 Oktober 2026">
+                    </div>
+                    <div class="col-7">
+                        <label class="form-label small mb-1">Link Detail / File</label>
+                        <input type="text" name="pengumuman_items[${idx}][url]" class="form-control form-control-sm" value="#">
+                    </div>
+                </div>
+            </div>`;
+        container.appendChild(col);
+    });
+
+    document.getElementById('btnAddEpedoman')?.addEventListener('click', function () {
+        const container = document.getElementById('epedomanContainer');
+        const idx = epIndex++;
+        const col = document.createElement('div');
+        col.className = 'col-md-6 epedoman-row';
+        col.innerHTML = `
+            <div class="p-3 border rounded-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-secondary">Pedoman Baru</span>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
+                </div>
+                <input type="hidden" name="epedoman_items[${idx}][existing_file]" value="">
+                <div class="mb-2">
+                    <label class="form-label small mb-1">Judul Pedoman / Panduan</label>
+                    <input type="text" name="epedoman_items[${idx}][judul]" class="form-control form-control-sm" placeholder="Nama pedoman / panduan...">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small mb-1">Deskripsi Singkat</label>
+                    <textarea name="epedoman_items[${idx}][deskripsi]" rows="2" class="form-control form-control-sm"></textarea>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label small mb-1">Upload File (PDF/DOC, maks 20 MB)</label>
+                        <input type="file" name="epedoman_files[${idx}]" class="form-control form-control-sm" accept=".pdf,.doc,.docx">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small mb-1">Atau Link URL / Google Drive</label>
+                        <input type="text" name="epedoman_items[${idx}][url]" class="form-control form-control-sm" placeholder="https://...">
+                    </div>
+                </div>
+            </div>`;
+        container.appendChild(col);
+    });
 
     document.getElementById('btnAddLayananKami')?.addEventListener('click', function () {
         const container = document.getElementById('layananKamiContainer');
@@ -512,7 +634,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('click', function (e) {
         const btn = e.target.closest('.btn-remove-row');
         if (btn) {
-            const row = btn.closest('.layanan-kami-row, .fasilitas-row');
+            const row = btn.closest('.layanan-kami-row, .fasilitas-row, .pengumuman-row, .epedoman-row');
             if (row) row.remove();
         }
     });

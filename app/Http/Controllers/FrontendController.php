@@ -327,13 +327,24 @@ class FrontendController extends Controller
         $totalSks = $courses->sum('sks');
         $totalMatakuliah = $courses->count();
 
+        $fallbackAnnouncements = News::where('status', 'published')
+            ->where(function ($q) {
+                $q->where('category', 'like', '%Pengumuman%')
+                    ->orWhere('title', 'like', '%Pengumuman%');
+            })
+            ->latest('published_at')
+            ->latest('id')
+            ->take(4)
+            ->get();
+
         return view('layouts.frontend.layanan-detail', compact(
             'layanan',
             'layanans',
             'courses',
             'coursesBySemester',
             'totalSks',
-            'totalMatakuliah'
+            'totalMatakuliah',
+            'fallbackAnnouncements'
         ));
     }
 

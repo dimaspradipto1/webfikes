@@ -30,6 +30,12 @@ class Layanan extends Model
         'misi',
         'tujuan',
         'profil_lulusan',
+        'pengumuman_items',
+        'epedoman_items',
+        'esurat_judul',
+        'esurat_deskripsi',
+        'esurat_button_text',
+        'esurat_url',
         'akreditasi_status',
         'akreditasi_sk',
         'akreditasi_link',
@@ -57,6 +63,8 @@ class Layanan extends Model
         'layanan_kami' => 'array',
         'keunggulan_strip' => 'array',
         'fasilitas_items' => 'array',
+        'pengumuman_items' => 'array',
+        'epedoman_items' => 'array',
     ];
 
     protected static function boot()
@@ -95,6 +103,20 @@ class Layanan extends Model
             ['icon' => 'bi-award-fill', 'judul' => 'Kurikulum OBE', 'subjudul' => 'Berbasis capaian & standar KKNI'],
             ['icon' => 'bi-hospital-fill', 'judul' => 'Praktikum Terpadu', 'subjudul' => 'Laboratorium modern & kemitraan RS/Industri'],
             ['icon' => 'bi-briefcase-fill', 'judul' => 'Siap Berkarir', 'subjudul' => 'Lulusan terserap di instansi kesehatan & industri'],
+        ];
+    }
+
+    public static function defaultEpedomanItems(string $prodiName = 'Program Studi'): array
+    {
+        return [
+            ['judul' => 'Pedoman Akademik FIKES', 'deskripsi' => 'Buku pedoman resmi penyelenggaraan pendidikan dan tata tertib akademik Fakultas Ilmu Kesehatan.', 'file' => null, 'url' => '/pedoman-akademik'],
+            ['judul' => 'Pedoman PMB', 'deskripsi' => 'Panduan penerimaan mahasiswa baru, jalur seleksi, dan registrasi ulang.', 'file' => null, 'url' => '#'],
+            ['judul' => 'Buku Kurikulum ' . $prodiName, 'deskripsi' => 'Struktur kurikulum lengkap, capaian pembelajaran lulusan, dan sebaran mata kuliah.', 'file' => null, 'url' => '#kurikulum-prodi'],
+            ['judul' => 'Panduan Penasehat Akademik (PA)', 'deskripsi' => 'Prosedur bimbingan akademik mahasiswa bersama dosen pembimbing akademik.', 'file' => null, 'url' => '#'],
+            ['judul' => 'Panduan Kerja Praktek (KP) / Magang', 'deskripsi' => 'Ketentuan pelaksanaan magang, praktik kerja lapangan, dan penyusunan laporan.', 'file' => null, 'url' => '#'],
+            ['judul' => 'Panduan Kuliah Pengabdian Masyarakat (KPM)', 'deskripsi' => 'Pedoman kegiatan pengabdian masyarakat mahasiswa di lingkungan mitra.', 'file' => null, 'url' => '#'],
+            ['judul' => 'Panduan Penulisan Skripsi / Tugas Akhir', 'deskripsi' => 'Format penulisan, tata cara pengajuan judul, seminar proposal, dan sidang akhir.', 'file' => null, 'url' => '#'],
+            ['judul' => 'Panduan Laporan Praktikum', 'deskripsi' => 'Tata tertib laboratorium dan sistematika penyusunan laporan praktikum.', 'file' => null, 'url' => '#'],
         ];
     }
 
