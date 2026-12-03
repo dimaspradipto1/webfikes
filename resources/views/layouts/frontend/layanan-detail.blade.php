@@ -704,39 +704,48 @@
 
   </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  // 1. Interactive Visi / Misi / Tujuan Tabs
-  document.querySelectorAll('.vmt-tab-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var target = btn.getAttribute('data-vmt-target');
+(function () {
+  if (window.__prodiDetailDelegated) return;
+  window.__prodiDetailDelegated = true;
+
+  document.addEventListener('click', function (e) {
+    // 1. Interactive Visi / Misi / Tujuan Tabs
+    var vmtBtn = e.target.closest('.vmt-tab-btn[data-vmt-target]');
+    if (vmtBtn) {
+      e.preventDefault();
+      var vmtTarget = vmtBtn.getAttribute('data-vmt-target');
       document.querySelectorAll('.vmt-tab-btn').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
+      vmtBtn.classList.add('active');
       document.querySelectorAll('.vmt-panel').forEach(function (p) {
-        p.classList.toggle('d-none', p.id !== target);
+        p.classList.toggle('d-none', p.id !== vmtTarget);
       });
-    });
-  });
+      return;
+    }
 
-  // 2. Interactive Fasilitas Vertical Tabs
-  document.querySelectorAll('.fasilitas-tab-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var target = btn.getAttribute('data-fas-target');
+    // 2. Interactive Fasilitas Vertical Tabs
+    var fasBtn = e.target.closest('.fasilitas-tab-btn[data-fas-target]');
+    if (fasBtn) {
+      e.preventDefault();
+      var fasTarget = fasBtn.getAttribute('data-fas-target');
       document.querySelectorAll('.fasilitas-tab-btn').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
+      fasBtn.classList.add('active');
       document.querySelectorAll('.fas-panel').forEach(function (p) {
-        p.classList.toggle('d-none', p.id !== target);
+        p.classList.toggle('d-none', p.id !== fasTarget);
       });
-    });
-  });
+      return;
+    }
 
-  // 3. Interactive Kurikulum Filter (Semua / Wajib / Pilihan)
-  document.querySelectorAll('.kurikulum-filter-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var filter = btn.getAttribute('data-mk-filter');
+    // 3. Interactive Kurikulum Filter (Semua / Wajib / Pilihan)
+    var mkBtn = e.target.closest('.kurikulum-filter-btn[data-mk-filter]');
+    if (mkBtn) {
+      e.preventDefault();
+      var filter = mkBtn.getAttribute('data-mk-filter');
       document.querySelectorAll('.kurikulum-filter-btn').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
+      mkBtn.classList.add('active');
 
       var rows = document.querySelectorAll('.mk-item-row');
       var visibleSems = {};
@@ -753,8 +762,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var sem = head.getAttribute('data-sem-group');
         head.classList.toggle('d-none', !visibleSems[sem]);
       });
-    });
+    }
   });
-});
+})();
 </script>
-@endsection
+@endpush
