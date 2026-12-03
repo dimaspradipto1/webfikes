@@ -371,32 +371,40 @@
 
   /* Fullscreen Lightbox Modal */
   #fasLightboxModal {
-    position: fixed;
-    inset: 0;
-    z-index: 999999;
-    background: rgba(10, 12, 20, 0.92);
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 2147483640 !important;
+    background: rgba(10, 12, 20, 0.92) !important;
     backdrop-filter: blur(6px);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 24px;
-    animation: prodiFadeSlide 0.22s ease;
+    padding: 64px 24px 64px 24px;
+    box-sizing: border-box;
   }
-  #fasLightboxModal.open { display: flex; }
+  #fasLightboxModal.open { display: flex !important; }
   #fasLightboxImg {
-    max-width: 90vw;
-    max-height: 82vh;
+    max-width: 86vw;
+    max-height: 78vh;
     object-fit: contain;
     border-radius: 12px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    position: relative;
+    z-index: 2;
   }
   .fas-lb-ctrl {
-    position: fixed;
-    width: 44px;
-    height: 44px;
+    position: absolute !important;
+    z-index: 10 !important;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.22);
-    background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.4);
+    background: rgba(15, 23, 42, 0.85);
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -405,22 +413,37 @@
     cursor: pointer;
     transition: all 0.2s ease;
   }
-  .fas-lb-ctrl:hover { background: var(--uis-yellow, #ff9c00); border-color: var(--uis-yellow, #ff9c00); color: #ffffff; }
-  .fas-lb-close { top: 20px; right: 24px; }
+  .fas-lb-ctrl:hover { background: var(--uis-yellow, #ff9c00); border-color: var(--uis-yellow, #ff9c00); color: #ffffff; transform: scale(1.06); }
+  .fas-lb-close {
+    top: 20px;
+    right: 24px;
+    width: auto;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    gap: 6px;
+    background: #ef4444;
+    border-color: #ef4444;
+  }
+  .fas-lb-close:hover { background: #dc2626; border-color: #dc2626; }
   .fas-lb-prev { left: 20px; top: 50%; transform: translateY(-50%); }
+  .fas-lb-prev:hover { transform: translateY(-50%) scale(1.08); }
   .fas-lb-next { right: 20px; top: 50%; transform: translateY(-50%); }
+  .fas-lb-next:hover { transform: translateY(-50%) scale(1.08); }
   .fas-lb-caption {
-    position: fixed;
+    position: absolute !important;
+    z-index: 10 !important;
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.78);
+    background: rgba(15, 23, 42, 0.88);
     color: #ffffff;
     padding: 8px 18px;
     border-radius: 999px;
     font-size: 13px;
     font-weight: 600;
-    border: 1px solid rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.2);
     white-space: nowrap;
     max-width: 90vw;
     overflow: hidden;
@@ -944,15 +967,6 @@
 
   </div>
 </div>
-
-<!-- Fullscreen Lightbox Zoom Modal -->
-<div id="fasLightboxModal" role="dialog" aria-modal="true" aria-label="Zoom Foto Fasilitas">
-  <button type="button" class="fas-lb-ctrl fas-lb-close" id="fasLbClose" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>
-  <button type="button" class="fas-lb-ctrl fas-lb-prev" id="fasLbPrev" aria-label="Foto sebelumnya"><i class="bi bi-chevron-left"></i></button>
-  <img id="fasLightboxImg" src="" alt="Preview Zoom">
-  <button type="button" class="fas-lb-ctrl fas-lb-next" id="fasLbNext" aria-label="Foto berikutnya"><i class="bi bi-chevron-right"></i></button>
-  <div class="fas-lb-caption" id="fasLbCaption"></div>
-</div>
 @endsection
 
 @push('scripts')
@@ -965,18 +979,36 @@
   var lbTitle = '';
   var lbIndex = 0;
 
-  function renderLightbox() {
-    var modal = document.getElementById('fasLightboxModal');
-    var img = document.getElementById('fasLightboxImg');
-    var cap = document.getElementById('fasLbCaption');
-    var prev = document.getElementById('fasLbPrev');
-    var next = document.getElementById('fasLbNext');
-    if (!modal || !img || !lbImages.length) return;
-
-    // Pastikan modal berada langsung di bawah <body> agar position:fixed selalu tepat di tengah viewport
-    if (modal.parentNode !== document.body) {
-      document.body.appendChild(modal);
+  function ensureLightboxModal() {
+    var existing = document.getElementById('fasLightboxModal');
+    if (existing) {
+      if (existing.parentNode !== document.body) {
+        document.body.appendChild(existing);
+      }
+      return existing;
     }
+    var modal = document.createElement('div');
+    modal.id = 'fasLightboxModal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Zoom Foto Fasilitas');
+    modal.innerHTML =
+      '<button type="button" class="fas-lb-ctrl fas-lb-close" id="fasLbClose" aria-label="Tutup"><i class="bi bi-x-lg"></i><span>Tutup</span></button>' +
+      '<button type="button" class="fas-lb-ctrl fas-lb-prev" id="fasLbPrev" aria-label="Foto sebelumnya"><i class="bi bi-chevron-left"></i></button>' +
+      '<img id="fasLightboxImg" src="" alt="Preview Zoom">' +
+      '<button type="button" class="fas-lb-ctrl fas-lb-next" id="fasLbNext" aria-label="Foto berikutnya"><i class="bi bi-chevron-right"></i></button>' +
+      '<div class="fas-lb-caption" id="fasLbCaption"></div>';
+    document.body.appendChild(modal);
+    return modal;
+  }
+
+  function renderLightbox() {
+    if (!lbImages.length) return;
+    var modal = ensureLightboxModal();
+    var img = modal.querySelector('#fasLightboxImg');
+    var cap = modal.querySelector('#fasLbCaption');
+    var prev = modal.querySelector('#fasLbPrev');
+    var next = modal.querySelector('#fasLbNext');
 
     img.src = lbImages[lbIndex];
     if (cap) cap.textContent = lbTitle + '  •  ' + (lbIndex + 1) + ' / ' + lbImages.length;
@@ -988,8 +1020,9 @@
   }
 
   function closeLightbox() {
-    var modal = document.getElementById('fasLightboxModal');
-    if (modal) modal.classList.remove('open');
+    document.querySelectorAll('#fasLightboxModal').forEach(function (m) {
+      m.classList.remove('open');
+    });
     document.body.style.overflow = '';
   }
 
