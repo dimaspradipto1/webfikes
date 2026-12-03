@@ -166,6 +166,7 @@ class LayananController extends Controller
             'fasilitas_judul' => ['nullable', 'string', 'max:255'],
             'fasilitas_deskripsi' => ['nullable', 'string'],
             'layanan_kami' => ['nullable', 'array'],
+            'layanan_kami_images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
             'keunggulan_strip' => ['nullable', 'array'],
             'fasilitas_items' => ['nullable', 'array'],
             'fasilitas_fotos.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
@@ -189,20 +190,30 @@ class LayananController extends Controller
             unset($validated['foto_kaprodi']);
         }
 
-        // Normalize Layanan Kami (8 grid items)
+        // Normalize Layanan Kami (8 grid items + optional image upload)
         $layananKami = [];
-        foreach ($request->input('layanan_kami', []) as $item) {
+        $uploadedLkImages = $request->file('layanan_kami_images', []);
+        foreach ($request->input('layanan_kami', []) as $idx => $item) {
             $label = trim($item['label'] ?? '');
             if ($label === '') {
                 continue;
             }
+            $imagePath = $item['existing_image'] ?? null;
+            if (! empty($uploadedLkImages[$idx])) {
+                if ($imagePath && Storage::disk('public')->exists($imagePath)) {
+                    Storage::disk('public')->delete($imagePath);
+                }
+                $imagePath = $uploadedLkImages[$idx]->store('prodi/layanan-kami', 'public');
+            }
             $layananKami[] = [
                 'icon' => trim($item['icon'] ?? 'bi-grid-fill') ?: 'bi-grid-fill',
+                'image' => $imagePath,
                 'label' => $label,
                 'url' => trim($item['url'] ?? '#') ?: '#',
             ];
         }
         $validated['layanan_kami'] = $layananKami;
+        unset($validated['layanan_kami_images']);
 
         // Normalize Keunggulan Strip (3 cards)
         $keunggulanStrip = [];

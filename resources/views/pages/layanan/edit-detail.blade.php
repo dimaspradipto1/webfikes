@@ -143,18 +143,25 @@
                                         <span class="badge bg-primary">Item #{{ $i + 1 }}</span>
                                         <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
                                     </div>
-                                    <div class="row g-2">
-                                        <div class="col-4">
-                                            <label class="form-label small mb-1">Icon (bi-...)</label>
-                                            <input type="text" name="layanan_kami[{{ $i }}][icon]" class="form-control form-control-sm" value="{{ $lk['icon'] ?? 'bi-grid-fill' }}" placeholder="bi-book-half">
-                                        </div>
-                                        <div class="col-8">
+                                    <input type="hidden" name="layanan_kami[{{ $i }}][icon]" value="{{ $lk['icon'] ?? 'bi-grid-fill' }}">
+                                    <input type="hidden" name="layanan_kami[{{ $i }}][existing_image]" value="{{ $lk['image'] ?? '' }}">
+                                    <div class="row g-2 align-items-center">
+                                        <div class="col-12">
                                             <label class="form-label small mb-1">Nama Layanan</label>
                                             <input type="text" name="layanan_kami[{{ $i }}][label]" class="form-control form-control-sm" value="{{ $lk['label'] ?? '' }}" placeholder="SIAKAD / Kurikulum">
                                         </div>
                                         <div class="col-12">
                                             <label class="form-label small mb-1">Link URL</label>
                                             <input type="text" name="layanan_kami[{{ $i }}][url]" class="form-control form-control-sm" value="{{ $lk['url'] ?? '#' }}" placeholder="https://... atau #kurikulum-prodi">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label small mb-1">Upload Gambar / Ikon Layanan (JPG, PNG, WebP — Maks 20 MB)</label>
+                                            <div class="d-flex align-items-center gap-2">
+                                                @if(!empty($lk['image']))
+                                                    <img src="{{ asset('storage/' . $lk['image']) }}" alt="{{ $lk['label'] ?? 'Icon' }}" class="rounded border bg-white p-1 flex-shrink-0" style="width: 40px; height: 40px; object-fit: contain;">
+                                                @endif
+                                                <input type="file" name="layanan_kami_images[{{ $i }}]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -454,18 +461,20 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="badge bg-primary">Item Baru</span>
                     <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
                 </div>
+                <input type="hidden" name="layanan_kami[${idx}][icon]" value="bi-grid-fill">
+                <input type="hidden" name="layanan_kami[${idx}][existing_image]" value="">
                 <div class="row g-2">
-                    <div class="col-4">
-                        <label class="form-label small mb-1">Icon (bi-...)</label>
-                        <input type="text" name="layanan_kami[${idx}][icon]" class="form-control form-control-sm" value="bi-grid-fill">
-                    </div>
-                    <div class="col-8">
+                    <div class="col-12">
                         <label class="form-label small mb-1">Nama Layanan</label>
                         <input type="text" name="layanan_kami[${idx}][label]" class="form-control form-control-sm" placeholder="Nama layanan...">
                     </div>
                     <div class="col-12">
                         <label class="form-label small mb-1">Link URL</label>
                         <input type="text" name="layanan_kami[${idx}][url]" class="form-control form-control-sm" value="#">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small mb-1">Upload Gambar / Ikon Layanan (Maks 20 MB)</label>
+                        <input type="file" name="layanan_kami_images[${idx}]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
                     </div>
                 </div>
             </div>`;

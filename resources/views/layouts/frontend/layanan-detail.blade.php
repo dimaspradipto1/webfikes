@@ -293,7 +293,11 @@
           <div class="col-6 col-md-4 col-lg-3">
             <a href="{{ $lkUrl }}" @if($lkExt) target="_blank" rel="noopener noreferrer" @endif class="prodi-layanan-tile">
               <span>{{ $lk['label'] }}</span>
-              <i class="bi {{ $lk['icon'] ?? 'bi-grid-fill' }}"></i>
+              @if(!empty($lk['image']))
+                <img src="{{ asset('storage/' . $lk['image']) }}" alt="{{ $lk['label'] }}" style="width: 34px; height: 34px; object-fit: contain; border-radius: 8px; background: rgba(255,255,255,0.95); padding: 3px; flex-shrink: 0;">
+              @else
+                <i class="bi {{ $lk['icon'] ?? 'bi-grid-fill' }}"></i>
+              @endif
             </a>
           </div>
         @endforeach
