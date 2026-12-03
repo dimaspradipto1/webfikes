@@ -273,52 +273,137 @@
             return false;
         };
 
-        // Intercept DataTables & Form Deletions with SweetAlert2
-        $(document).on('submit', 'form', function (e) {
-            const form = this;
-            const isDelete = $(form).find('input[name="_method"][value="DELETE"]').length > 0;
-            const onsubmitAttr = form.getAttribute('onsubmit') || '';
-            const hasConfirm = onsubmitAttr.includes('confirm');
-            
-            if ((isDelete || hasConfirm) && !form.dataset.swalConfirmed) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-
-                let title = 'Apakah Anda yakin?';
-                let text = 'Data yang dihapus tidak dapat dikembalikan!';
-
-                // Extract custom message if present in onsubmit="return confirm('...')"
-                const match = onsubmitAttr.match(/confirm\(['"](.*?)['"]\)/);
-                if (match && match[1]) {
-                    title = match[1];
+        // Convert inline onsubmit="return confirm(...)" to data-swal-confirm (works for static & AJAX DataTables)
+        function upgradeNativeConfirms(root) {
+            (root || document).querySelectorAll('form[onsubmit]').forEach(function (form) {
+                const attr = form.getAttribute('onsubmit') || '';
+                if (attr.indexOf('confirm(') !== -1) {
+                    const m = attr.match(/confirm\((['"])([\s\S]*?)\1\)/);
+                    if (m && m[2]) {
+                        form.dataset.swalConfirm = m[2].replace(/\\'/g, "'").replace(/\\"/g, '"');
+                    } else {
+                        form.dataset.swalConfirm = 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+                    }
+                    form.removeAttribute('onsubmit');
                 }
+            });
+        }
 
-                Swal.fire({
-                    title: title,
-                    text: text,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#dc3545',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: '<i class="bi bi-trash-fill me-1"></i> Ya, Hapus!',
-                    cancelButtonText: 'Batal',
-                    reverseButtons: true,
-                    customClass: {
-                        popup: 'rounded-4 shadow-lg border-0',
-                        confirmButton: 'px-4 py-2 rounded-3 fw-semibold',
-                        cancelButton: 'px-4 py-2 rounded-3 fw-semibold'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.dataset.swalConfirmed = 'true';
-                        form.removeAttribute('onsubmit');
-                        form.submit();
-                    }
+        document.addEventListener('DOMContentLoaded', function () {
+            upgradeNativeConfirms(document);
+            if (typeof MutationObserver !== 'undefined') {
+                const obs = new MutationObserver(function (mutations) {
+                    mutations.forEach(function (mut) {
+                        mut.addedNodes.forEach(function (node) {
+                            if (node.nodeType === 1) {
+                                if (node.matches && node.matches('form[onsubmit]')) {
+                                    upgradeNativeConfirms(node.parentNode || document);
+                                } else if (node.querySelectorAll) {
+                                    upgradeNativeConfirms(node);
+                                }
+                            }
+                        });
+                    });
                 });
-
-                return false;
+                obs.observe(document.body, { childList: true, subtree: true });
             }
         });
+
+        // Capture-phase Global SweetAlert2 Interceptor (runs BEFORE any inline onsubmit)
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!form || form.tagName !== 'FORM') return;
+            if (form.dataset.swalConfirmed === 'true') return;
+
+            const isDelete = !!form.querySelector('input[name="_method"][value="DELETE"]');
+            const onsubmitAttr = form.getAttribute('onsubmit') || '';
+            const hasInlineConfirm = onsubmitAttr.indexOf('confirm(') !== -1;
+            const hasSwalConfirm = !!form.dataset.swalConfirm;
+
+            if (!isDelete && !hasInlineConfirm && !hasSwalConfirm) return;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            let title = form.dataset.swalConfirm || 'Apakah Anda yakin?';
+            if (hasInlineConfirm) {
+                const match = onsubmitAttr.match(/confirm\((['"])([\s\S]*?)\1\)/);
+                if (match && match[2]) {
+                    title = match[2].replace(/\\'/g, "'").replace(/\\"/g, '"');
+                }
+                form.dataset.swalConfirm = title;
+                form.removeAttribute('onsubmit');
+            }
+
+            const text = isDelete
+                ? 'Data yang dihapus tidak dapat dikembalikan!'
+                : 'Pastikan tindakan yang Anda pilih sudah benar.';
+
+            Swal.fire({
+                title: title,
+                text: text,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: isDelete ? '#dc3545' : 'var(--uis-purple, #823ca2)',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: isDelete
+                    ? '<i class="bi bi-trash-fill me-1"></i> Ya, Hapus!'
+                    : '<i class="bi bi-check-lg me-1"></i> Ya, Lanjutkan',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-4 shadow-lg border-0',
+                    confirmButton: 'px-4 py-2 rounded-3 fw-semibold',
+                    cancelButton: 'px-4 py-2 rounded-3 fw-semibold'
+                }
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    form.dataset.swalConfirmed = 'true';
+                    form.removeAttribute('onsubmit');
+                    HTMLFormElement.prototype.submit.call(form);
+                }
+            });
+        }, true);
+
+        // Capture-phase interceptor for buttons with inline onclick="if(confirm('...')) document.getElementById('...').submit()"
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('button[onclick], a[onclick]');
+            if (!btn) return;
+            const onclickAttr = btn.getAttribute('onclick') || '';
+            if (onclickAttr.indexOf('confirm(') === -1) return;
+
+            const formIdMatch = onclickAttr.match(/getElementById\(['"]([^'"]+)['"]\)\.submit\(\)/);
+            if (!formIdMatch) return;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            const msgMatch = onclickAttr.match(/confirm\((['"])([\s\S]*?)\1\)/);
+            const title = (msgMatch && msgMatch[2]) ? msgMatch[2] : 'Apakah Anda yakin?';
+            const targetForm = document.getElementById(formIdMatch[1]);
+
+            Swal.fire({
+                title: title,
+                text: 'Pengaturan akan dikembalikan ke nilai standar.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: '<i class="bi bi-arrow-counterclockwise me-1"></i> Ya, Reset!',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-4 shadow-lg border-0',
+                    confirmButton: 'px-4 py-2 rounded-3 fw-semibold',
+                    cancelButton: 'px-4 py-2 rounded-3 fw-semibold'
+                }
+            }).then(function (result) {
+                if (result.isConfirmed && targetForm) {
+                    targetForm.dataset.swalConfirmed = 'true';
+                    HTMLFormElement.prototype.submit.call(targetForm);
+                }
+            });
+        }, true);
     </script>
 
     <!-- TinyMCE CDN & Global Initialization -->

@@ -460,13 +460,16 @@
 
                 {{-- TAB 5: KURIKULUM PRODI --}}
                 <div class="tab-pane fade" id="tab-kurikulum" role="tabpanel">
+                    @php
+                        $kurikulumReturnUrl = route('layanan.edit-detail', $layanan->id) . '?tab=kurikulum';
+                    @endphp
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <div>
                             <h6 class="fw-bold text-primary mb-0"><i class="bi bi-journal-bookmark-fill me-1"></i> Daftar Mata Kuliah {{ $layanan->judul }}</h6>
                             <small class="text-muted">Otomatis tersinkronisasi dengan menu <strong>Akademik → Kurikulum Program Studi</strong> ({{ $jumlahKurikulum }} mata kuliah aktif).</small>
                         </div>
                         <div class="d-flex gap-2">
-                            <a href="{{ route('kurikulum.create') }}" class="btn btn-sm btn-primary">
+                            <a href="{{ route('kurikulum.create', ['layanan_id' => $layanan->id, 'return_to' => $kurikulumReturnUrl]) }}" class="btn btn-sm btn-primary">
                                 <i class="bi bi-plus-circle me-1"></i> Tambah Mata Kuliah
                             </a>
                             <a href="{{ route('kurikulum.index') }}" class="btn btn-sm btn-outline-primary">
@@ -486,6 +489,7 @@
                                         <th class="text-center">Semester</th>
                                         <th class="text-center">SKS</th>
                                         <th class="text-center">Kategori</th>
+                                        <th class="text-center" style="width: 110px;">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -497,6 +501,14 @@
                                             <td class="text-center">{{ $mk->semester }}</td>
                                             <td class="text-center">{{ $mk->sks }}</td>
                                             <td class="text-center"><span class="badge bg-light text-dark border">{{ $mk->kategori ?? 'Wajib' }}</span></td>
+                                            <td class="text-center">
+                                                <a href="{{ route('kurikulum.edit', ['kurikulum' => $mk->id, 'return_to' => $kurikulumReturnUrl]) }}" class="btn btn-sm btn-warning py-0 px-2" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-danger py-0 px-2 btn-delete-prodi-mk" data-mk-id="{{ $mk->id }}" data-mk-name="{{ $mk->nama_mk }}" title="Hapus">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -506,7 +518,7 @@
                         <div class="p-4 rounded-4 bg-light border text-center">
                             <i class="bi bi-journal-x fs-1 text-muted mb-2 d-block"></i>
                             <h6 class="fw-bold mb-1">Belum Ada Mata Kuliah untuk {{ $layanan->judul }}</h6>
-                            <p class="text-muted small mb-3">Klik tombol <strong>Tambah Mata Kuliah</strong> di atas lalu pilih program studi ini agar otomatis tampil di halaman publik.</p>
+                            <p class="text-muted small mb-3">Klik tombol <strong>Tambah Mata Kuliah</strong> di atas agar otomatis tampil di halaman publik.</p>
                         </div>
                     @endif
                 </div>
@@ -522,11 +534,54 @@
         </div>
     </div>
 </form>
+
+<form id="deleteProdiMkForm" method="POST" style="display: none;">
+    @csrf
+    @method('DELETE')
+    <input type="hidden" name="return_to" value="{{ route('layanan.edit-detail', $layanan->id) }}?tab=kurikulum">
+</form>
 @endsection
 
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // Auto-open tab from query string (?tab=kurikulum, etc.)
+    const urlParams = new URLSearchParams(window.location.search);
+    const activeTab = urlParams.get('tab');
+    if (activeTab) {
+        const tabBtn = document.querySelector('#prodiEditorTabs button[data-bs-target="#tab-' + activeTab + '"]');
+        if (tabBtn && window.bootstrap && window.bootstrap.Tab) {
+            new window.bootstrap.Tab(tabBtn).show();
+        }
+    }
+
+    // SweetAlert2 delete for Mata Kuliah right from Tab 5
+    document.addEventListener('click', function (e) {
+        const delBtn = e.target.closest('.btn-delete-prodi-mk');
+        if (!delBtn) return;
+        const mkId = delBtn.getAttribute('data-mk-id');
+        const mkName = delBtn.getAttribute('data-mk-name') || 'matakuliah ini';
+        const form = document.getElementById('deleteProdiMkForm');
+        if (!form || !mkId) return;
+
+        Swal.fire({
+            title: 'Hapus "' + mkName + '"?',
+            text: 'Data matakuliah yang dihapus tidak dapat dikembalikan!',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="bi bi-trash-fill me-1"></i> Ya, Hapus!',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                form.action = "{{ url('admin-kurikulum') }}/" + mkId;
+                form.dataset.swalConfirmed = 'true';
+                HTMLFormElement.prototype.submit.call(form);
+            }
+        });
+    });
     let lkIndex = {{ count($layananKami) }};
     let fasIndex = {{ count($fasilitasItems) }};
     let pgIndex = {{ count($pengumumanItems) }};
