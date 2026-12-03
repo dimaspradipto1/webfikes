@@ -1,0 +1,349 @@
+/* ==========================================================================
+   FIKES Professional Motion & Transition System
+   Smooth, GPU-accelerated, executive-grade micro-interactions
+   ========================================================================== */
+
+:root {
+  --fikes-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fikes-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fikes-duration-fast: 0.22s;
+  --fikes-duration-base: 0.38s;
+  --fikes-duration-slow: 0.65s;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* 1. Top Scroll & Navigation Progress Bar */
+#fikes-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  z-index: 99999;
+  background: linear-gradient(90deg, var(--uis-yellow, #FED802), #fff3a1, var(--uis-yellow, #FED802));
+  box-shadow: 0 0 10px rgba(254, 216, 2, 0.65);
+  transition: width 0.12s linear, opacity 0.3s ease;
+  pointer-events: none;
+}
+
+#fikes-scroll-progress.is-navigating {
+  width: 78% !important;
+  transition: width 0.45s var(--fikes-ease);
+}
+
+/* 2. Smooth Page Entry & Exit Transition */
+#frontend-live-content {
+  animation: fikesPageEnter 0.5s var(--fikes-ease) both;
+}
+
+body.fikes-page-leaving #frontend-live-content {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+@keyframes fikesPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 3. Navbar Elevation & Dropdown Motion */
+.navbar-main {
+  transition: box-shadow var(--fikes-duration-base) var(--fikes-ease),
+              background-color var(--fikes-duration-base) var(--fikes-ease),
+              padding var(--fikes-duration-base) var(--fikes-ease);
+}
+
+.navbar-main.is-scrolled {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16) !important;
+}
+
+.navbar-main .brand-logo-img {
+  transition: transform var(--fikes-duration-base) var(--fikes-ease);
+}
+
+.navbar-main .navbar-brand:hover .brand-logo-img {
+  transform: scale(1.05);
+}
+
+.navbar-main .nav-link-custom {
+  transition: background-color var(--fikes-duration-fast) var(--fikes-ease),
+              color var(--fikes-duration-fast) var(--fikes-ease),
+              transform var(--fikes-duration-fast) var(--fikes-ease);
+}
+
+.navbar-main .nav-link-custom:active {
+  transform: scale(0.97);
+}
+
+/* Smooth Dropdown Reveal */
+.navbar-main .dropdown-menu {
+  animation: fikesDropdownIn 0.24s var(--fikes-ease) both;
+  transform-origin: top center;
+}
+
+@keyframes fikesDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.navbar-main .dropdown-item-custom {
+  transition: background-color 0.2s var(--fikes-ease),
+              color 0.2s var(--fikes-ease),
+              padding-left 0.22s var(--fikes-ease);
+}
+
+.navbar-main .dropdown-item-custom:hover {
+  padding-left: 20px;
+}
+
+/* 4. Hero & Subpage Header Polish */
+.prestasi-hero, .dosen-hero, .news-hero, .article-hero, .about-hero,
+.sejarah-hero, .visimisi-hero, .rektor-hero, .detail-hero, .ormawa-hero,
+.layanan-hero, .galeri-hero, .fasilitas-hero, .kontak-hero, .faq-hero,
+.kerjasama-hero, .tracer-hero, .download-hero, .kurikulum-hero, .hero-subpage,
+.page-hero-banner, .akademik-hero, .sambutan-hero, .struktur-hero,
+.testimoni-hero, .humas-hero, .organisasi-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.prestasi-hero .container, .dosen-hero .container, .news-hero .container,
+.about-hero .container, .sejarah-hero .container, .visimisi-hero .container,
+.rektor-hero .container, .kurikulum-hero .container, .akademik-hero .container,
+.galeri-hero .container, .kontak-hero .container, .faq-hero .container,
+.layanan-hero .container, .ormawa-hero .container, .testimoni-hero .container {
+  animation: fikesHeroReveal 0.65s var(--fikes-ease) both;
+}
+
+@keyframes fikesHeroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 5. Executive Card Hover Lift & Image Zoom */
+.prestasi-card,
+.prestasi-card-portal,
+.news-card,
+.card-berita,
+.galeri-card,
+.layanan-card,
+.dosen-card,
+.sarana-card,
+.feature-card,
+.ormawa-card,
+.prodi-card,
+.testimoni-card,
+.partner-card {
+  transition: transform var(--fikes-duration-base) var(--fikes-ease),
+              box-shadow var(--fikes-duration-base) var(--fikes-ease),
+              border-color var(--fikes-duration-base) var(--fikes-ease);
+  will-change: transform;
+}
+
+.prestasi-card:hover,
+.prestasi-card-portal:hover,
+.news-card:hover,
+.card-berita:hover,
+.galeri-card:hover,
+.layanan-card:hover,
+.dosen-card:hover,
+.sarana-card:hover,
+.feature-card:hover,
+.ormawa-card:hover,
+.prodi-card:hover,
+.testimoni-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px -10px rgba(15, 23, 42, 0.14), 0 6px 14px -6px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Image zoom inside cards */
+.prestasi-img-wrap,
+.prestasi-thumb-wrap,
+.news-img-wrap,
+.galeri-img-wrap,
+.sarana-img-wrap {
+  overflow: hidden;
+}
+
+.prestasi-img,
+.prestasi-thumb,
+.news-card img,
+.card-berita img,
+.galeri-card img,
+.sarana-card img {
+  transition: transform 0.6s var(--fikes-ease);
+}
+
+.prestasi-card:hover .prestasi-img,
+.prestasi-card-portal:hover .prestasi-thumb,
+.news-card:hover img,
+.card-berita:hover img,
+.galeri-card:hover img,
+.sarana-card:hover img {
+  transform: scale(1.06);
+}
+
+/* 6. Tactile Buttons & Subtle Sheen on Primary CTA */
+.btn-primary-hero,
+.btn-outline-hero,
+.btn-uis-pill,
+.btn-pmb-nav,
+.btn-portal-nav,
+.prodi-tab-btn,
+.cat-pill-item,
+.btn-rps-download {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--fikes-duration-fast) var(--fikes-ease),
+              box-shadow var(--fikes-duration-fast) var(--fikes-ease),
+              background-color var(--fikes-duration-fast) var(--fikes-ease),
+              color var(--fikes-duration-fast) var(--fikes-ease),
+              border-color var(--fikes-duration-fast) var(--fikes-ease);
+}
+
+.btn-primary-hero::after,
+.btn-uis-pill::after,
+.btn-pmb-nav::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s var(--fikes-ease);
+  pointer-events: none;
+}
+
+.btn-primary-hero:hover::after,
+.btn-uis-pill:hover::after,
+.btn-pmb-nav:hover::after {
+  left: 140%;
+}
+
+.btn-primary-hero:hover,
+.btn-outline-hero:hover,
+.btn-uis-pill:hover,
+.btn-pmb-nav:hover,
+.btn-portal-nav:hover,
+.prodi-tab-btn:hover,
+.cat-pill-item:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary-hero:active,
+.btn-outline-hero:active,
+.btn-uis-pill:active,
+.btn-pmb-nav:active,
+.btn-portal-nav:active,
+.prodi-tab-btn:active,
+.cat-pill-item:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Arrow nudge inside links */
+a:hover > .bi-arrow-right,
+a:hover .bi-arrow-right {
+  transform: translateX(4px);
+}
+
+a .bi-arrow-right {
+  display: inline-block;
+  transition: transform 0.25s var(--fikes-ease);
+}
+
+/* 7. Section Headings & Divider Line Motion */
+.divider-line {
+  transition: width 0.6s var(--fikes-ease), transform 0.6s var(--fikes-ease);
+}
+
+/* 8. FAQ Accordion Smoothness */
+.faq-item {
+  transition: border-color 0.25s var(--fikes-ease), box-shadow 0.25s var(--fikes-ease), transform 0.25s var(--fikes-ease);
+}
+
+.faq-item:hover {
+  transform: translateY(-2px);
+}
+
+.faq-item .faq-icon,
+.faq-item .bi-chevron-down,
+.faq-item .bi-plus-lg {
+  transition: transform 0.3s var(--fikes-ease);
+}
+
+/* 9. Footer Link & Social Micro-Interactions */
+.footer-main .footer-links a {
+  transition: color 0.22s var(--fikes-ease), transform 0.22s var(--fikes-ease);
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-main .footer-links a:hover {
+  transform: translateX(4px);
+}
+
+.footer-main .footer-social a {
+  transition: transform 0.28s var(--fikes-ease-spring), box-shadow 0.28s var(--fikes-ease);
+}
+
+.footer-main .footer-social a:hover {
+  transform: translateY(-4px) scale(1.08);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+}
+
+/* 10. Back-to-Top Spring Transition */
+.back-to-top {
+  transition: opacity 0.3s var(--fikes-ease),
+              transform 0.35s var(--fikes-ease-spring),
+              background-color 0.25s ease,
+              box-shadow 0.25s ease !important;
+  transform: translateY(16px) scale(0.85);
+}
+
+.back-to-top.show {
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top:hover {
+  transform: translateY(-4px) scale(1.06);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* 11. Respect User Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #fikes-scroll-progress {
+    display: none !important;
+  }
+}

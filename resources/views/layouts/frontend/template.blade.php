@@ -66,6 +66,9 @@
   <!-- Master Unified Frontend CSS -->
   <link rel="stylesheet" href="{{ asset('frontend/css/style.css') }}?v={{ file_exists(public_path('frontend/css/style.css')) ? filemtime(public_path('frontend/css/style.css')) : time() }}">
 
+  <!-- Professional Motion & Transition CSS -->
+  <link rel="stylesheet" href="{{ asset('frontend/css/animations.css') }}?v={{ file_exists(public_path('frontend/css/animations.css')) ? filemtime(public_path('frontend/css/animations.css')) : time() }}">
+
   @if(isset($themeSetting))
   <style id="dynamic-frontend-theme">
     :root {
@@ -175,6 +178,9 @@
 
 <body>
 
+<!-- Reading & Navigation Progress Bar -->
+<div id="fikes-scroll-progress" aria-hidden="true"></div>
+
 <!-- ═══════════════════════════════════════════════
      NAVBAR HEADER UTAMA
 ═══════════════════════════════════════════════ -->
@@ -207,22 +213,89 @@
 <script>
   AOS.init({
     once: true,
-    duration: 400,
-    offset: 20,
-    delay: 0,
-    disable: function() {
-      return window.innerWidth < 768;
-    }
+    duration: 680,
+    easing: 'ease-out-cubic',
+    offset: 45,
+    delay: 0
   });
 
-  const btn = document.getElementById('backToTop');
-  window.addEventListener('scroll', () => {
-    btn.classList.toggle('show', window.scrollY > 400);
-  });
-  btn.addEventListener('click', (e) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  // Scroll Progress Bar, Navbar Elevation & Back to Top
+  (function() {
+    const progressBar = document.getElementById('fikes-scroll-progress');
+    const navbar = document.querySelector('.navbar-main');
+    const btn = document.getElementById('backToTop');
+    let ticking = false;
+
+    function updateOnScroll() {
+      const scrollY = window.scrollY || window.pageYOffset;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+
+      if (progressBar && !progressBar.classList.contains('is-navigating')) {
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
+        progressBar.style.width = pct + '%';
+      }
+
+      if (navbar) {
+        navbar.classList.toggle('is-scrolled', scrollY > 24);
+      }
+
+      if (btn) {
+        btn.classList.toggle('show', scrollY > 400);
+      }
+
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function() {
+      if (!ticking) {
+        window.requestAnimationFrame(updateOnScroll);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    updateOnScroll();
+
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // Smooth Page Exit Transition for internal navigations
+    document.addEventListener('click', function(e) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const link = e.target.closest('a[href]');
+      if (!link) return;
+      if (link.hasAttribute('download') || link.getAttribute('target') === '_blank') return;
+      if (link.getAttribute('data-bs-toggle') || link.classList.contains('prodi-tab-btn')) return;
+
+      const rawHref = link.getAttribute('href') || '';
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+      try {
+        const dest = new URL(link.href, window.location.origin);
+        if (dest.origin !== window.location.origin) return;
+        if (dest.pathname === window.location.pathname && dest.search === window.location.search) return;
+
+        e.preventDefault();
+        if (progressBar) progressBar.classList.add('is-navigating');
+        document.body.classList.add('fikes-page-leaving');
+        setTimeout(function() {
+          window.location.href = dest.href;
+        }, 180);
+      } catch (err) {}
+    });
+
+    // Reset state when navigating via browser Back/Forward cache (bfcache)
+    window.addEventListener('pageshow', function() {
+      document.body.classList.remove('fikes-page-leaving');
+      if (progressBar) {
+        progressBar.classList.remove('is-navigating');
+        updateOnScroll();
+      }
+    });
+  })();
 
   function toggleFaq(id) {
     const item = document.getElementById(id);
