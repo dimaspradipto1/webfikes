@@ -70,9 +70,9 @@ class LoginSetting extends Model
             'alumni_card_subtitle' => 'Kirimkan ulasan & testimoni tanpa perlu login',
             'security_badge_text'  => 'Koneksi aman SSL 256-bit • Portal Resmi UIS',
             'copyright_text'       => 'Fakultas Ilmu Kesehatan (FIKES). Hak cipta dilindungi.',
-            'primary_color'        => '#046B26',
-            'accent_color'         => '#FED802',
-            'right_panel_bg_color' => '#eaf6ee',
+            'primary_color'        => '#823ca2',
+            'accent_color'         => '#ff9c00',
+            'right_panel_bg_color' => '#f5ecf9',
             'card_bg_color'        => '#ffffff',
         ];
     }

@@ -23,8 +23,8 @@ html {
   width: 0%;
   height: 3px;
   z-index: 99999;
-  background: linear-gradient(90deg, var(--uis-yellow, #FED802), #fff3a1, var(--uis-yellow, #FED802));
-  box-shadow: 0 0 10px rgba(254, 216, 2, 0.65);
+  background: linear-gradient(90deg, var(--uis-yellow, #ff9c00), #ffd080, var(--uis-yellow, #ff9c00));
+  box-shadow: 0 0 10px rgba(255, 156, 0, 0.65);
   transition: width 0.12s linear, opacity 0.3s ease;
   pointer-events: none;
 }

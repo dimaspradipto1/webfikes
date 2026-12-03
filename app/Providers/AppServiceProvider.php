@@ -37,11 +37,35 @@ class AppServiceProvider extends ServiceProvider
         }
 
         View::composer('*', function ($view) {
-            $contact = Contact::latest('id')->first();
-            $pmbSetting = PmbSetting::first();
-            $navProdis = Layanan::where('aktif', true)->orderBy('urutan')->get();
-            $navPublikasis = Publikasi::where('aktif', true)->orderBy('urutan')->get();
-            $topbarSetting = Topbar::where('is_active', true)->latest('id')->first();
+            try {
+                $contact = Contact::latest('id')->first();
+            } catch (\Throwable $e) {
+                $contact = null;
+            }
+
+            try {
+                $pmbSetting = PmbSetting::first();
+            } catch (\Throwable $e) {
+                $pmbSetting = null;
+            }
+
+            try {
+                $navProdis = Layanan::where('aktif', true)->orderBy('urutan')->get();
+            } catch (\Throwable $e) {
+                $navProdis = collect();
+            }
+
+            try {
+                $navPublikasis = Publikasi::where('aktif', true)->orderBy('urutan')->get();
+            } catch (\Throwable $e) {
+                $navPublikasis = collect();
+            }
+
+            try {
+                $topbarSetting = Topbar::where('is_active', true)->latest('id')->first();
+            } catch (\Throwable $e) {
+                $topbarSetting = null;
+            }
 
             $cleanWa = '';
             $waSource = $topbarSetting?->telepon ?? $contact?->no_wa ?? '';
