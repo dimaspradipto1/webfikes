@@ -425,27 +425,43 @@
           <div class="p-3 rounded-3 bg-light border">
             <div id="vmt-visi" class="vmt-panel prodi-fade-in">
               <h6 class="fw-bold text-dark mb-2"><i class="bi bi-eye-fill me-1" style="color: var(--uis-purple, #823ca2);"></i> Visi Program Studi</h6>
-              <p class="mb-0 text-dark" style="line-height: 1.8; font-size: 14.5px; text-align: justify;">
-                {{ $layanan->visi ?: 'Menjadi program studi kesehatan yang unggul, inovatif, dan berdaya saing global dalam pengembangan ilmu pengetahuan, teknologi, serta pelayanan kesehatan masyarakat.' }}
-              </p>
+              <div class="mb-0 text-dark" style="line-height: 1.8; font-size: 14.5px; text-align: justify;">
+                @if(!empty($layanan->visi))
+                  @if(str_contains($layanan->visi, '<') && str_contains($layanan->visi, '>'))
+                    {!! $layanan->visi !!}
+                  @else
+                    <p class="mb-0">{!! nl2br(e($layanan->visi)) !!}</p>
+                  @endif
+                @else
+                  <p class="mb-0">Menjadi program studi kesehatan yang unggul, inovatif, dan berdaya saing global dalam pengembangan ilmu pengetahuan, teknologi, serta pelayanan kesehatan masyarakat.</p>
+                @endif
+              </div>
             </div>
 
             <div id="vmt-misi" class="vmt-panel d-none prodi-fade-in">
               <h6 class="fw-bold text-dark mb-2"><i class="bi bi-rocket-takeoff-fill me-1" style="color: var(--uis-purple, #823ca2);"></i> Misi Program Studi</h6>
-              <ol class="mb-0 ps-3 text-dark" style="line-height: 1.8; font-size: 14px;">
-                @foreach($misiItems as $misi)
-                  <li class="mb-1">{{ $misi }}</li>
-                @endforeach
-              </ol>
+              @if(!empty($layanan->misi) && str_contains($layanan->misi, '<') && str_contains($layanan->misi, '>'))
+                <div class="text-dark" style="line-height: 1.8; font-size: 14px;">{!! $layanan->misi !!}</div>
+              @else
+                <ol class="mb-0 ps-3 text-dark" style="line-height: 1.8; font-size: 14px;">
+                  @foreach($misiItems as $misi)
+                    <li class="mb-1">{{ $misi }}</li>
+                  @endforeach
+                </ol>
+              @endif
             </div>
 
             <div id="vmt-tujuan" class="vmt-panel d-none prodi-fade-in">
               <h6 class="fw-bold text-dark mb-2"><i class="bi bi-bullseye me-1" style="color: var(--uis-purple, #823ca2);"></i> Tujuan Program Studi</h6>
-              <ul class="mb-0 ps-3 text-dark" style="line-height: 1.8; font-size: 14px;">
-                @foreach($tujuanItems as $tujuan)
-                  <li class="mb-1">{{ $tujuan }}</li>
-                @endforeach
-              </ul>
+              @if(!empty($layanan->tujuan) && str_contains($layanan->tujuan, '<') && str_contains($layanan->tujuan, '>'))
+                <div class="text-dark" style="line-height: 1.8; font-size: 14px;">{!! $layanan->tujuan !!}</div>
+              @else
+                <ul class="mb-0 ps-3 text-dark" style="line-height: 1.8; font-size: 14px;">
+                  @foreach($tujuanItems as $tujuan)
+                    <li class="mb-1">{{ $tujuan }}</li>
+                  @endforeach
+                </ul>
+              @endif
             </div>
           </div>
 
@@ -454,14 +470,20 @@
             <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
               <i class="bi bi-mortarboard-fill" style="color: var(--uis-purple, #823ca2);"></i> Profil Lulusan & Capaian Pembelajaran
             </h6>
-            <div class="d-flex flex-column gap-2">
-              @foreach($profilLulusanItems as $pl)
-                <div class="d-flex align-items-start gap-2 p-2 px-3 rounded-3" style="background: #faf5fc; border: 1px solid rgba(130, 60, 162, 0.14); font-size: 13.5px; line-height: 1.65;">
-                  <i class="bi bi-check2-circle mt-1 flex-shrink-0" style="color: var(--uis-purple, #823ca2);"></i>
-                  <span class="text-dark">{{ $pl }}</span>
-                </div>
-              @endforeach
-            </div>
+            @if(!empty($layanan->profil_lulusan) && str_contains($layanan->profil_lulusan, '<') && str_contains($layanan->profil_lulusan, '>'))
+              <div class="p-3 rounded-3 text-dark" style="background: #faf5fc; border: 1px solid rgba(130, 60, 162, 0.14); font-size: 14px; line-height: 1.75;">
+                {!! $layanan->profil_lulusan !!}
+              </div>
+            @else
+              <div class="d-flex flex-column gap-2">
+                @foreach($profilLulusanItems as $pl)
+                  <div class="d-flex align-items-start gap-2 p-2 px-3 rounded-3" style="background: #faf5fc; border: 1px solid rgba(130, 60, 162, 0.14); font-size: 13.5px; line-height: 1.65;">
+                    <i class="bi bi-check2-circle mt-1 flex-shrink-0" style="color: var(--uis-purple, #823ca2);"></i>
+                    <span class="text-dark">{{ $pl }}</span>
+                  </div>
+                @endforeach
+              </div>
+            @endif
           </div>
         </div>
       </div>

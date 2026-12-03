@@ -107,17 +107,19 @@
                                 <div class="row g-3 align-items-center">
                                     <div class="col-md-7">
                                         <label class="form-label fw-semibold small">Upload Foto Profil / Gedung (JPG, PNG, WebP — Maksimal 20 MB)</label>
-                                        <input type="file" name="gambar_banner" class="form-control" accept="image/jpeg,image/png,image/webp">
+                                        <input type="file" name="gambar_banner" id="inputGambarBanner" class="form-control" accept="image/jpeg,image/png,image/webp" data-preview-target="previewGambarBanner">
                                         <div class="form-text small text-muted">Ditampilkan di samping deskripsi profil pada bagian atas halaman Program Studi.</div>
                                     </div>
                                     <div class="col-md-5">
-                                        @if($layanan->gambar_banner)
-                                            <img src="{{ asset('storage/' . $layanan->gambar_banner) }}" alt="Foto Prodi" class="rounded-3 border shadow-sm w-100" style="max-height: 150px; object-fit: cover;">
-                                        @else
-                                            <div class="rounded-3 border bg-white text-center text-muted py-4 small">
-                                                <i class="bi bi-image fs-4 d-block mb-1"></i>Belum ada foto diunggah
-                                            </div>
-                                        @endif
+                                        <div id="previewGambarBanner" class="rounded-3 border bg-white text-center overflow-hidden shadow-sm d-flex align-items-center justify-content-center" style="min-height: 150px;">
+                                            @if($layanan->gambar_banner)
+                                                <img src="{{ asset('storage/' . $layanan->gambar_banner) }}" alt="Foto Prodi" class="w-100" style="max-height: 170px; object-fit: cover;">
+                                            @else
+                                                <div class="text-muted py-4 small">
+                                                    <i class="bi bi-image fs-4 d-block mb-1"></i>Belum ada foto diunggah
+                                                </div>
+                                            @endif
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -176,13 +178,18 @@
                     <div class="row g-3 mb-4">
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Foto Kaprodi</label>
-                            @if($layanan->foto_kaprodi)
-                                <div class="mb-2">
-                                    <img src="{{ asset('storage/' . $layanan->foto_kaprodi) }}" alt="Foto Kaprodi" class="rounded-3 border" style="height: 150px; width: 120px; object-fit: cover;">
-                                </div>
-                            @endif
-                            <input type="file" name="foto_kaprodi" class="form-control" accept="image/jpeg,image/png,image/webp">
-                            <div class="form-text small">Format JPG/PNG/WebP (Potret 3:4). Maks 20 MB.</div>
+                            <div id="previewFotoKaprodi" class="rounded-3 border bg-light text-center overflow-hidden shadow-sm d-flex align-items-center justify-content-center mb-2" style="width: 180px; height: 220px;">
+                                @if($layanan->foto_kaprodi)
+                                    <img src="{{ asset('storage/' . $layanan->foto_kaprodi) }}" alt="Foto Kaprodi" class="w-100 h-100" style="object-fit: cover;">
+                                @else
+                                    <div class="text-muted p-3 small">
+                                        <i class="bi bi-person-bounding-box fs-1 d-block mb-1 text-secondary"></i>
+                                        Preview Foto Kaprodi
+                                    </div>
+                                @endif
+                            </div>
+                            <input type="file" name="foto_kaprodi" id="inputFotoKaprodi" class="form-control" accept="image/jpeg,image/png,image/webp" data-preview-target="previewFotoKaprodi">
+                            <div class="form-text small">Format JPG/PNG/WebP (Potret 3:4). Maks 20 MB. Preview tampil otomatis saat memilih file.</div>
                         </div>
                         <div class="col-md-8">
                             <div class="row g-3">
@@ -203,23 +210,23 @@
                     </div>
 
                     <hr class="my-4">
-                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-bullseye me-1"></i> Tab Visi, Misi & Tujuan Program Studi</h6>
-                    <div class="row g-3">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-bullseye me-1"></i> Tab Visi, Misi, Tujuan & Profil Lulusan</h6>
+                    <div class="row g-4">
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Visi Program Studi</label>
-                            <textarea name="visi" rows="3" class="form-control" placeholder="Tuliskan Visi Program Studi...">{{ old('visi', $layanan->visi) }}</textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Misi Program Studi <small class="text-muted">(pisahkan tiap poin dengan Enter)</small></label>
-                            <textarea name="misi" rows="6" class="form-control" placeholder="Poin misi 1&#10;Poin misi 2&#10;Poin misi 3">{{ old('misi', $layanan->misi) }}</textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Tujuan Program Studi <small class="text-muted">(pisahkan tiap poin dengan Enter)</small></label>
-                            <textarea name="tujuan" rows="6" class="form-control" placeholder="Poin tujuan 1&#10;Poin tujuan 2&#10;Poin tujuan 3">{{ old('tujuan', $layanan->tujuan) }}</textarea>
+                            <label for="visi_prodi" class="form-label fw-semibold">Visi Program Studi</label>
+                            <textarea id="visi_prodi" name="visi" rows="5" class="form-control tinymce-editor" placeholder="Tuliskan Visi Program Studi...">{{ old('visi', $layanan->visi) }}</textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Profil Lulusan & Capaian Pembelajaran <small class="text-muted">(tampil di bawah tab Visi/Misi/Tujuan — pisahkan poin dengan Enter)</small></label>
-                            <textarea name="profil_lulusan" rows="4" class="form-control" placeholder="Mampu menganalisis dan menyelesaikan permasalahan kesehatan secara ilmiah dan profesional.&#10;Memiliki integritas, etika profesi, dan jiwa kepemimpinan di bidang kesehatan.">{{ old('profil_lulusan', $layanan->profil_lulusan) }}</textarea>
+                            <label for="misi_prodi" class="form-label fw-semibold">Misi Program Studi</label>
+                            <textarea id="misi_prodi" name="misi" rows="6" class="form-control tinymce-editor" placeholder="Tuliskan Misi Program Studi...">{{ old('misi', $layanan->misi) }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="tujuan_prodi" class="form-label fw-semibold">Tujuan Program Studi</label>
+                            <textarea id="tujuan_prodi" name="tujuan" rows="6" class="form-control tinymce-editor" placeholder="Tuliskan Tujuan Program Studi...">{{ old('tujuan', $layanan->tujuan) }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="profil_lulusan_prodi" class="form-label fw-semibold">Profil Lulusan & Capaian Pembelajaran <small class="text-muted">(tampil di bawah tab Visi/Misi/Tujuan)</small></label>
+                            <textarea id="profil_lulusan_prodi" name="profil_lulusan" rows="6" class="form-control tinymce-editor" placeholder="Tuliskan Profil Lulusan & Capaian Pembelajaran...">{{ old('profil_lulusan', $layanan->profil_lulusan) }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -629,6 +636,20 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
             </div>`;
         container.appendChild(col);
+    });
+
+    document.addEventListener('change', function (e) {
+        const input = e.target;
+        if (!input || input.type !== 'file') return;
+        const targetId = input.getAttribute('data-preview-target');
+        if (!targetId) return;
+        const box = document.getElementById(targetId);
+        if (!box || !input.files || !input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+            box.innerHTML = `<img src="${ev.target.result}" alt="Preview" class="w-100 h-100" style="object-fit: cover; max-height: 220px;">`;
+        };
+        reader.readAsDataURL(input.files[0]);
     });
 
     document.addEventListener('click', function (e) {
