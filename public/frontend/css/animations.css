@@ -52,7 +52,7 @@ body.fikes-page-leaving #frontend-live-content {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 

@@ -973,6 +973,11 @@
     var next = document.getElementById('fasLbNext');
     if (!modal || !img || !lbImages.length) return;
 
+    // Pastikan modal berada langsung di bawah <body> agar position:fixed selalu tepat di tengah viewport
+    if (modal.parentNode !== document.body) {
+      document.body.appendChild(modal);
+    }
+
     img.src = lbImages[lbIndex];
     if (cap) cap.textContent = lbTitle + '  •  ' + (lbIndex + 1) + ' / ' + lbImages.length;
     var multi = lbImages.length > 1;
