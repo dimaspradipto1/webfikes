@@ -332,7 +332,15 @@
                 {{ $layanan->judul }}
               </h4>
               <div class="text-muted" style="font-size: 14px; line-height: 1.8; text-align: justify;">
-                {!! nl2br(e($layanan->sambutan_kaprodi ?: 'Selamat datang di ' . $layanan->judul . ' Fakultas Ilmu Kesehatan. Kami berkomitmen mencetak lulusan yang unggul, profesional, berintegritas, serta mampu berkontribusi nyata dalam pengembangan ilmu kesehatan di tingkat nasional dan internasional.')) !!}
+                @if(!empty($layanan->sambutan_kaprodi))
+                  @if(str_contains($layanan->sambutan_kaprodi, '<') && str_contains($layanan->sambutan_kaprodi, '>'))
+                    {!! $layanan->sambutan_kaprodi !!}
+                  @else
+                    {!! nl2br(e($layanan->sambutan_kaprodi)) !!}
+                  @endif
+                @else
+                  Selamat datang di {{ $layanan->judul }} Fakultas Ilmu Kesehatan. Kami berkomitmen mencetak lulusan yang unggul, profesional, berintegritas, serta mampu berkontribusi nyata dalam pengembangan ilmu kesehatan di tingkat nasional dan internasional.
+                @endif
               </div>
             </div>
           </div>

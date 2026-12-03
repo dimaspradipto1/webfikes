@@ -82,7 +82,7 @@
 
                 {{-- TAB 1: PROFIL SINGKAT & LAYANAN KAMI --}}
                 <div class="tab-pane fade show active" id="tab-profil" role="tabpanel">
-                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-card-heading me-1"></i> Profil Singkat Program Studi</h6>
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-building me-1"></i> 1. Profil Singkat Program Studi</h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-7">
                             <label class="form-label fw-semibold">Nama Program Studi <span class="text-danger">*</span></label>
@@ -92,19 +92,35 @@
                             <label class="form-label fw-semibold">Badge / Dasar Hukum</label>
                             <input type="text" name="dasar_hukum" class="form-control" value="{{ old('dasar_hukum', $layanan->dasar_hukum) }}" placeholder="Contoh: Terakreditasi Baik Sekali — LAM-PTKes">
                         </div>
-                        <div class="col-md-5">
-                            <label class="form-label fw-semibold">Foto Profil / Gedung Prodi</label>
-                            @if($layanan->gambar_banner)
-                                <div class="mb-2">
-                                    <img src="{{ asset('storage/' . $layanan->gambar_banner) }}" alt="Foto Prodi" class="rounded-3 border" style="max-height: 140px; width: 100%; object-fit: cover;">
-                                </div>
-                            @endif
-                            <input type="file" name="gambar_banner" class="form-control" accept="image/jpeg,image/png,image/webp">
-                            <div class="form-text small">Format JPG/PNG/WebP. Maksimal 20 MB.</div>
+
+                        <div class="col-12">
+                            <label for="deskripsi" class="form-label fw-semibold">Deskripsi Profil Program Studi</label>
+                            <textarea id="deskripsi" name="deskripsi" rows="8" class="form-control tinymce-editor" placeholder="Tuliskan deskripsi profil resmi Program Studi ini...">{{ old('deskripsi', $layanan->deskripsi) }}</textarea>
+                            <div class="form-text text-muted">Deskripsi profil program studi dalam satu narasi utuh yang ditampilkan di halaman publik program studi (mendukung format bold, italic, paragraf, dan daftar).</div>
                         </div>
-                        <div class="col-md-7">
-                            <label class="form-label fw-semibold">Deskripsi Profil Singkat</label>
-                            <textarea name="deskripsi" rows="6" class="form-control" placeholder="Tuliskan profil singkat dan keunggulan Program Studi ini...">{{ old('deskripsi', strip_tags(html_entity_decode($layanan->deskripsi ?? ''))) }}</textarea>
+
+                        <div class="col-12">
+                            <div class="card bg-light border-0 p-3 rounded-3">
+                                <h6 class="fw-bold text-dark mb-3">
+                                    <i class="bi bi-image-fill me-2 text-primary"></i>Foto Profil / Gedung Program Studi
+                                </h6>
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-7">
+                                        <label class="form-label fw-semibold small">Upload Foto Profil / Gedung (JPG, PNG, WebP — Maksimal 20 MB)</label>
+                                        <input type="file" name="gambar_banner" class="form-control" accept="image/jpeg,image/png,image/webp">
+                                        <div class="form-text small text-muted">Ditampilkan di samping deskripsi profil pada bagian atas halaman Program Studi.</div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        @if($layanan->gambar_banner)
+                                            <img src="{{ asset('storage/' . $layanan->gambar_banner) }}" alt="Foto Prodi" class="rounded-3 border shadow-sm w-100" style="max-height: 150px; object-fit: cover;">
+                                        @else
+                                            <div class="rounded-3 border bg-white text-center text-muted py-4 small">
+                                                <i class="bi bi-image fs-4 d-block mb-1"></i>Belum ada foto diunggah
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -172,8 +188,8 @@
                                     <input type="text" name="jabatan_kaprodi" class="form-control" value="{{ old('jabatan_kaprodi', $layanan->jabatan_kaprodi ?? 'Ketua Program Studi') }}" placeholder="Ketua Program Studi">
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label fw-semibold">Sambutan Singkat Kaprodi</label>
-                                    <textarea name="sambutan_kaprodi" rows="4" class="form-control" placeholder="Tuliskan sambutan singkat Ketua Program Studi...">{{ old('sambutan_kaprodi', $layanan->sambutan_kaprodi) }}</textarea>
+                                    <label for="sambutan_kaprodi" class="form-label fw-semibold">Sambutan Singkat Kaprodi</label>
+                                    <textarea id="sambutan_kaprodi" name="sambutan_kaprodi" rows="6" class="form-control tinymce-editor" placeholder="Tuliskan sambutan singkat Ketua Program Studi...">{{ old('sambutan_kaprodi', $layanan->sambutan_kaprodi) }}</textarea>
                                 </div>
                             </div>
                         </div>
