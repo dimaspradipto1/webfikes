@@ -173,7 +173,8 @@ class LayananController extends Controller
             'layanan_kami_images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
             'keunggulan_strip' => ['nullable', 'array'],
             'fasilitas_items' => ['nullable', 'array'],
-            'fasilitas_fotos.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
+            'fasilitas_fotos.*' => ['nullable', 'array'],
+            'fasilitas_fotos.*.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
             'pengumuman_items' => ['nullable', 'array'],
             'epedoman_items' => ['nullable', 'array'],
             'epedoman_files.*' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:20480'],
@@ -241,7 +242,7 @@ class LayananController extends Controller
         }
         $validated['keunggulan_strip'] = $keunggulanStrip;
 
-        // Normalize Fasilitas Items + optional photo uploads
+        // Normalize Fasilitas Items + multi-photo uploads
         $fasilitasItems = [];
         $uploadedFotos = $request->file('fasilitas_fotos', []);
         foreach ($request->input('fasilitas_items', []) as $idx => $item) {
@@ -249,17 +250,40 @@ class LayananController extends Controller
             if ($nama === '') {
                 continue;
             }
-            $fotoPath = $item['existing_foto'] ?? null;
-            if (! empty($uploadedFotos[$idx])) {
-                if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
-                    Storage::disk('public')->delete($fotoPath);
-                }
-                $fotoPath = $uploadedFotos[$idx]->store('prodi/fasilitas', 'public');
+
+            $existingList = [];
+            if (! empty($item['existing_fotos']) && is_array($item['existing_fotos'])) {
+                $existingList = array_values(array_filter($item['existing_fotos']));
+            } elseif (! empty($item['existing_foto'])) {
+                $existingList = [$item['existing_foto']];
             }
+
+            $deleteList = ! empty($item['delete_fotos']) && is_array($item['delete_fotos']) ? $item['delete_fotos'] : [];
+            $keptFotos = [];
+            foreach ($existingList as $oldPath) {
+                if (in_array($oldPath, $deleteList, true)) {
+                    if (Storage::disk('public')->exists($oldPath)) {
+                        Storage::disk('public')->delete($oldPath);
+                    }
+                } else {
+                    $keptFotos[] = $oldPath;
+                }
+            }
+
+            if (! empty($uploadedFotos[$idx])) {
+                $files = is_array($uploadedFotos[$idx]) ? $uploadedFotos[$idx] : [$uploadedFotos[$idx]];
+                foreach ($files as $file) {
+                    if ($file && $file->isValid()) {
+                        $keptFotos[] = $file->store('prodi/fasilitas', 'public');
+                    }
+                }
+            }
+
             $fasilitasItems[] = [
                 'nama' => $nama,
                 'deskripsi' => trim($item['deskripsi'] ?? ''),
-                'foto' => $fotoPath,
+                'foto' => $keptFotos[0] ?? null,
+                'fotos' => $keptFotos,
             ];
         }
         $validated['fasilitas_items'] = $fasilitasItems;

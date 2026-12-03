@@ -629,26 +629,48 @@
           </div>
           <div class="col-md-8 col-lg-9 p-4 bg-white">
             @foreach($fasilitasItems as $fi => $fas)
+              @php
+                $fasFotos = !empty($fas['fotos']) && is_array($fas['fotos'])
+                    ? array_values(array_filter($fas['fotos']))
+                    : (!empty($fas['foto']) ? [$fas['foto']] : []);
+              @endphp
               <div id="fas-panel-{{ $fi }}" class="fas-panel {{ $fi === 0 ? '' : 'd-none' }} prodi-fade-in">
-                <div class="row g-3 align-items-center">
-                  <div class="col-lg-7">
-                    @if(!empty($fas['foto']))
-                      <img src="{{ asset('storage/' . $fas['foto']) }}" alt="{{ $fas['nama'] }}" class="w-100 rounded-3 shadow-sm" style="height: 280px; object-fit: cover;">
-                    @else
-                      <div class="w-100 rounded-3 d-flex flex-column align-items-center justify-content-center text-white" style="height: 280px; background: linear-gradient(135deg, var(--uis-purple, #823ca2), var(--uis-purple-dark, #652c80));">
-                        <i class="bi bi-hospital-fill" style="font-size: 52px; color: var(--uis-yellow, #ff9c00);"></i>
-                        <div class="fw-bold mt-2">{{ $fas['nama'] }}</div>
+                @if(count($fasFotos) >= 2)
+                  <div class="row g-3 mb-3">
+                    @foreach($fasFotos as $fIdx => $fPath)
+                      <div class="{{ count($fasFotos) === 2 ? 'col-md-6' : 'col-md-4' }}">
+                        <img src="{{ asset('storage/' . $fPath) }}" alt="{{ $fas['nama'] }} {{ $fIdx + 1 }}" class="w-100 rounded-3 shadow-sm" style="height: 240px; object-fit: cover;">
                       </div>
-                    @endif
+                    @endforeach
                   </div>
-                  <div class="col-lg-5">
+                  <div class="pt-1">
                     <span class="badge rounded-pill mb-2" style="background: rgba(255, 156, 0, 0.16); color: #b45309;">Fasilitas Prodi</span>
-                    <h5 class="fw-bold text-dark mb-2">{{ $fas['nama'] }}</h5>
-                    <p class="text-muted small mb-0" style="line-height: 1.8;">
+                    <h5 class="fw-bold text-dark mb-1">{{ $fas['nama'] }}</h5>
+                    <p class="text-muted small mb-0" style="line-height: 1.75;">
                       {{ $fas['deskripsi'] ?: 'Fasilitas penunjang pembelajaran dan praktikum mahasiswa ' . $layanan->judul . '.' }}
                     </p>
                   </div>
-                </div>
+                @else
+                  <div class="row g-3 align-items-center">
+                    <div class="col-lg-7">
+                      @if(!empty($fasFotos[0]))
+                        <img src="{{ asset('storage/' . $fasFotos[0]) }}" alt="{{ $fas['nama'] }}" class="w-100 rounded-3 shadow-sm" style="height: 280px; object-fit: cover;">
+                      @else
+                        <div class="w-100 rounded-3 d-flex flex-column align-items-center justify-content-center text-white" style="height: 280px; background: linear-gradient(135deg, var(--uis-purple, #823ca2), var(--uis-purple-dark, #652c80));">
+                          <i class="bi bi-hospital-fill" style="font-size: 52px; color: var(--uis-yellow, #ff9c00);"></i>
+                          <div class="fw-bold mt-2">{{ $fas['nama'] }}</div>
+                        </div>
+                      @endif
+                    </div>
+                    <div class="col-lg-5">
+                      <span class="badge rounded-pill mb-2" style="background: rgba(255, 156, 0, 0.16); color: #b45309;">Fasilitas Prodi</span>
+                      <h5 class="fw-bold text-dark mb-2">{{ $fas['nama'] }}</h5>
+                      <p class="text-muted small mb-0" style="line-height: 1.8;">
+                        {{ $fas['deskripsi'] ?: 'Fasilitas penunjang pembelajaran dan praktikum mahasiswa ' . $layanan->judul . '.' }}
+                      </p>
+                    </div>
+                  </div>
+                @endif
               </div>
             @endforeach
           </div>

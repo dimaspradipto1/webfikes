@@ -412,13 +412,17 @@
 
                     <div class="row g-3" id="fasilitasContainer">
                         @foreach($fasilitasItems as $fi => $fas)
+                            @php
+                                $fasFotos = !empty($fas['fotos']) && is_array($fas['fotos'])
+                                    ? $fas['fotos']
+                                    : (!empty($fas['foto']) ? [$fas['foto']] : []);
+                            @endphp
                             <div class="col-md-6 fasilitas-row">
                                 <div class="p-3 border rounded-3 bg-light">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <span class="badge bg-secondary">Fasilitas #{{ $fi + 1 }}</span>
                                         <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-remove-row"><i class="bi bi-trash"></i></button>
                                     </div>
-                                    <input type="hidden" name="fasilitas_items[{{ $fi }}][existing_foto]" value="{{ $fas['foto'] ?? '' }}">
                                     <div class="mb-2">
                                         <label class="form-label small mb-1">Nama Fasilitas / Lab</label>
                                         <input type="text" name="fasilitas_items[{{ $fi }}][nama]" class="form-control form-control-sm" value="{{ $fas['nama'] ?? '' }}">
@@ -428,13 +432,25 @@
                                         <textarea name="fasilitas_items[{{ $fi }}][deskripsi]" rows="2" class="form-control form-control-sm">{{ $fas['deskripsi'] ?? '' }}</textarea>
                                     </div>
                                     <div>
-                                        <label class="form-label small mb-1">Foto Fasilitas (Maks 20 MB)</label>
-                                        @if(!empty($fas['foto']))
-                                            <div class="mb-1">
-                                                <img src="{{ asset('storage/' . $fas['foto']) }}" alt="Foto Fasilitas" class="rounded border" style="height: 80px; object-fit: cover;">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label class="form-label small mb-0 fw-semibold">Foto Fasilitas (Bisa Pilih Banyak / Maks 20 MB)</label>
+                                            <span class="badge bg-primary" style="font-size: 10px;">Multi Upload</span>
+                                        </div>
+                                        @if(!empty($fasFotos))
+                                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                                @foreach($fasFotos as $fPath)
+                                                    <div class="position-relative border rounded bg-white p-1" style="width: 86px;">
+                                                        <input type="hidden" name="fasilitas_items[{{ $fi }}][existing_fotos][]" value="{{ $fPath }}">
+                                                        <img src="{{ asset('storage/' . $fPath) }}" alt="Foto Fasilitas" class="rounded w-100" style="height: 58px; object-fit: cover;">
+                                                        <label class="d-flex align-items-center gap-1 mt-1 mb-0 text-danger" style="font-size: 10px; cursor: pointer;">
+                                                            <input type="checkbox" name="fasilitas_items[{{ $fi }}][delete_fotos][]" value="{{ $fPath }}"> Hapus
+                                                        </label>
+                                                    </div>
+                                                @endforeach
                                             </div>
                                         @endif
-                                        <input type="file" name="fasilitas_fotos[{{ $fi }}]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                                        <input type="file" name="fasilitas_fotos[{{ $fi }}][]" class="form-control form-control-sm fasilitas-multi-input" accept="image/jpeg,image/png,image/webp" multiple>
+                                        <div class="fasilitas-new-preview d-flex flex-wrap gap-2 mt-2"></div>
                                     </div>
                                 </div>
                             </div>
@@ -631,8 +647,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     <textarea name="fasilitas_items[${idx}][deskripsi]" rows="2" class="form-control form-control-sm"></textarea>
                 </div>
                 <div>
-                    <label class="form-label small mb-1">Foto Fasilitas (Maks 20 MB)</label>
-                    <input type="file" name="fasilitas_fotos[${idx}]" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label small mb-0 fw-semibold">Foto Fasilitas (Bisa Pilih Banyak / Maks 20 MB)</label>
+                        <span class="badge bg-primary" style="font-size: 10px;">Multi Upload</span>
+                    </div>
+                    <input type="file" name="fasilitas_fotos[${idx}][]" class="form-control form-control-sm fasilitas-multi-input" accept="image/jpeg,image/png,image/webp" multiple>
+                    <div class="fasilitas-new-preview d-flex flex-wrap gap-2 mt-2"></div>
                 </div>
             </div>`;
         container.appendChild(col);
@@ -641,6 +661,28 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('change', function (e) {
         const input = e.target;
         if (!input || input.type !== 'file') return;
+
+        // Multi-preview for Fasilitas images
+        if (input.classList.contains('fasilitas-multi-input')) {
+            const previewWrap = input.parentElement?.querySelector('.fasilitas-new-preview');
+            if (!previewWrap) return;
+            previewWrap.innerHTML = '';
+            Array.from(input.files || []).forEach(function (file) {
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const img = document.createElement('img');
+                    img.src = ev.target.result;
+                    img.className = 'rounded border shadow-sm';
+                    img.style.width = '78px';
+                    img.style.height = '58px';
+                    img.style.objectFit = 'cover';
+                    previewWrap.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+            return;
+        }
+
         const targetId = input.getAttribute('data-preview-target');
         if (!targetId) return;
         const box = document.getElementById(targetId);
