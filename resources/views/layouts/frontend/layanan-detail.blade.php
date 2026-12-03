@@ -278,6 +278,154 @@
     color: #475569;
     border-top: 1px solid #edf2f7;
   }
+  /* Fasilitas Slider & Lightbox Zoom */
+  .fas-slider-wrap {
+    position: relative;
+  }
+  .fas-slider-track {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .fas-slider-track::-webkit-scrollbar { display: none; }
+  .fas-slide-card {
+    position: relative;
+    flex: 0 0 calc(50% - 7px);
+    min-width: 240px;
+    height: 250px;
+    border-radius: 14px;
+    overflow: hidden;
+    scroll-snap-align: start;
+    cursor: zoom-in;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  }
+  .fas-slide-card.single-slide {
+    flex: 0 0 100%;
+    height: 290px;
+  }
+  @media (max-width: 576px) {
+    .fas-slide-card { flex: 0 0 100%; height: 220px; }
+  }
+  .fas-slide-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    display: block;
+  }
+  .fas-slide-card:hover img {
+    transform: scale(1.06);
+  }
+  .fas-zoom-badge {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.68);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    backdrop-filter: blur(4px);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+  .fas-slide-card:hover .fas-zoom-badge {
+    background: var(--uis-purple, #823ca2);
+    transform: scale(1.08);
+  }
+  .fas-slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--uis-purple, #823ca2);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .fas-slider-btn:hover {
+    background: var(--uis-purple, #823ca2);
+    color: #ffffff;
+    transform: translateY(-50%) scale(1.08);
+  }
+  .fas-slider-btn.prev { left: 10px; }
+  .fas-slider-btn.next { right: 10px; }
+
+  /* Fullscreen Lightbox Modal */
+  #fasLightboxModal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: rgba(10, 12, 20, 0.92);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    animation: prodiFadeSlide 0.22s ease;
+  }
+  #fasLightboxModal.open { display: flex; }
+  #fasLightboxImg {
+    max-width: 90vw;
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .fas-lb-ctrl {
+    position: fixed;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.12);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .fas-lb-ctrl:hover { background: var(--uis-yellow, #ff9c00); border-color: var(--uis-yellow, #ff9c00); color: #ffffff; }
+  .fas-lb-close { top: 20px; right: 24px; }
+  .fas-lb-prev { left: 20px; top: 50%; transform: translateY(-50%); }
+  .fas-lb-next { right: 20px; top: 50%; transform: translateY(-50%); }
+  .fas-lb-caption {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.78);
+    color: #ffffff;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.16);
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .prodi-fade-in {
     animation: prodiFadeSlide 0.25s ease both;
   }
@@ -633,34 +781,45 @@
                 $fasFotos = !empty($fas['fotos']) && is_array($fas['fotos'])
                     ? array_values(array_filter($fas['fotos']))
                     : (!empty($fas['foto']) ? [$fas['foto']] : []);
+                $fasUrls = array_map(fn($p) => asset('storage/' . $p), $fasFotos);
               @endphp
               <div id="fas-panel-{{ $fi }}" class="fas-panel {{ $fi === 0 ? '' : 'd-none' }} prodi-fade-in">
-                @if(count($fasFotos) >= 2)
-                  <div class="row g-3 mb-3">
-                    @foreach($fasFotos as $fIdx => $fPath)
-                      <div class="{{ count($fasFotos) === 2 ? 'col-md-6' : 'col-md-4' }}">
-                        <img src="{{ asset('storage/' . $fPath) }}" alt="{{ $fas['nama'] }} {{ $fIdx + 1 }}" class="w-100 rounded-3 shadow-sm" style="height: 240px; object-fit: cover;">
-                      </div>
-                    @endforeach
+                @if(count($fasFotos) > 0)
+                  <div class="fas-slider-wrap mb-3" data-fas-gallery='@json($fasUrls)' data-fas-title="{{ $fas['nama'] }}">
+                    @if(count($fasFotos) > 1)
+                      <button type="button" class="fas-slider-btn prev" data-slider-dir="-1" aria-label="Sebelumnya">
+                        <i class="bi bi-chevron-left"></i>
+                      </button>
+                      <button type="button" class="fas-slider-btn next" data-slider-dir="1" aria-label="Berikutnya">
+                        <i class="bi bi-chevron-right"></i>
+                      </button>
+                    @endif
+                    <div class="fas-slider-track">
+                      @foreach($fasFotos as $fIdx => $fPath)
+                        <div class="fas-slide-card {{ count($fasFotos) === 1 ? 'single-slide' : '' }}" data-zoom-index="{{ $fIdx }}" title="Klik untuk memperbesar">
+                          <img src="{{ asset('storage/' . $fPath) }}" alt="{{ $fas['nama'] }} {{ $fIdx + 1 }}" loading="lazy">
+                          <span class="fas-zoom-badge"><i class="bi bi-zoom-in"></i></span>
+                        </div>
+                      @endforeach
+                    </div>
                   </div>
-                  <div class="pt-1">
-                    <span class="badge rounded-pill mb-2" style="background: rgba(255, 156, 0, 0.16); color: #b45309;">Fasilitas Prodi</span>
-                    <h5 class="fw-bold text-dark mb-1">{{ $fas['nama'] }}</h5>
-                    <p class="text-muted small mb-0" style="line-height: 1.75;">
-                      {{ $fas['deskripsi'] ?: 'Fasilitas penunjang pembelajaran dan praktikum mahasiswa ' . $layanan->judul . '.' }}
-                    </p>
+                  <div class="pt-1 d-flex flex-wrap align-items-start justify-content-between gap-2">
+                    <div>
+                      <span class="badge rounded-pill mb-2" style="background: rgba(255, 156, 0, 0.16); color: #b45309;">Fasilitas Prodi</span>
+                      <h5 class="fw-bold text-dark mb-1">{{ $fas['nama'] }}</h5>
+                      <p class="text-muted small mb-0" style="line-height: 1.75;">
+                        {{ $fas['deskripsi'] ?: 'Fasilitas penunjang pembelajaran dan praktikum mahasiswa ' . $layanan->judul . '.' }}
+                      </p>
+                    </div>
+                    <small class="text-muted"><i class="bi bi-images me-1"></i>{{ count($fasFotos) }} Foto &bull; Klik gambar untuk zoom</small>
                   </div>
                 @else
                   <div class="row g-3 align-items-center">
                     <div class="col-lg-7">
-                      @if(!empty($fasFotos[0]))
-                        <img src="{{ asset('storage/' . $fasFotos[0]) }}" alt="{{ $fas['nama'] }}" class="w-100 rounded-3 shadow-sm" style="height: 280px; object-fit: cover;">
-                      @else
-                        <div class="w-100 rounded-3 d-flex flex-column align-items-center justify-content-center text-white" style="height: 280px; background: linear-gradient(135deg, var(--uis-purple, #823ca2), var(--uis-purple-dark, #652c80));">
-                          <i class="bi bi-hospital-fill" style="font-size: 52px; color: var(--uis-yellow, #ff9c00);"></i>
-                          <div class="fw-bold mt-2">{{ $fas['nama'] }}</div>
-                        </div>
-                      @endif
+                      <div class="w-100 rounded-3 d-flex flex-column align-items-center justify-content-center text-white" style="height: 260px; background: linear-gradient(135deg, var(--uis-purple, #823ca2), var(--uis-purple-dark, #652c80));">
+                        <i class="bi bi-hospital-fill" style="font-size: 52px; color: var(--uis-yellow, #ff9c00);"></i>
+                        <div class="fw-bold mt-2">{{ $fas['nama'] }}</div>
+                      </div>
                     </div>
                     <div class="col-lg-5">
                       <span class="badge rounded-pill mb-2" style="background: rgba(255, 156, 0, 0.16); color: #b45309;">Fasilitas Prodi</span>
@@ -785,6 +944,15 @@
 
   </div>
 </div>
+
+<!-- Fullscreen Lightbox Zoom Modal -->
+<div id="fasLightboxModal" role="dialog" aria-modal="true" aria-label="Zoom Foto Fasilitas">
+  <button type="button" class="fas-lb-ctrl fas-lb-close" id="fasLbClose" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>
+  <button type="button" class="fas-lb-ctrl fas-lb-prev" id="fasLbPrev" aria-label="Foto sebelumnya"><i class="bi bi-chevron-left"></i></button>
+  <img id="fasLightboxImg" src="" alt="Preview Zoom">
+  <button type="button" class="fas-lb-ctrl fas-lb-next" id="fasLbNext" aria-label="Foto berikutnya"><i class="bi bi-chevron-right"></i></button>
+  <div class="fas-lb-caption" id="fasLbCaption"></div>
+</div>
 @endsection
 
 @push('scripts')
@@ -793,7 +961,87 @@
   if (window.__prodiDetailDelegated) return;
   window.__prodiDetailDelegated = true;
 
+  var lbImages = [];
+  var lbTitle = '';
+  var lbIndex = 0;
+
+  function renderLightbox() {
+    var modal = document.getElementById('fasLightboxModal');
+    var img = document.getElementById('fasLightboxImg');
+    var cap = document.getElementById('fasLbCaption');
+    var prev = document.getElementById('fasLbPrev');
+    var next = document.getElementById('fasLbNext');
+    if (!modal || !img || !lbImages.length) return;
+
+    img.src = lbImages[lbIndex];
+    if (cap) cap.textContent = lbTitle + '  •  ' + (lbIndex + 1) + ' / ' + lbImages.length;
+    var multi = lbImages.length > 1;
+    if (prev) prev.style.display = multi ? 'flex' : 'none';
+    if (next) next.style.display = multi ? 'flex' : 'none';
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    var modal = document.getElementById('fasLightboxModal');
+    if (modal) modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var modal = document.getElementById('fasLightboxModal');
+    if (!modal || !modal.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowRight' && lbImages.length > 1) { lbIndex = (lbIndex + 1) % lbImages.length; renderLightbox(); }
+    else if (e.key === 'ArrowLeft' && lbImages.length > 1) { lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length; renderLightbox(); }
+  });
+
   document.addEventListener('click', function (e) {
+    // Lightbox controls & backdrop close
+    if (e.target.closest('#fasLbClose') || e.target.id === 'fasLightboxModal') {
+      closeLightbox();
+      return;
+    }
+    if (e.target.closest('#fasLbPrev') && lbImages.length > 1) {
+      lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
+      renderLightbox();
+      return;
+    }
+    if (e.target.closest('#fasLbNext') && lbImages.length > 1) {
+      lbIndex = (lbIndex + 1) % lbImages.length;
+      renderLightbox();
+      return;
+    }
+
+    // Slider Prev/Next buttons
+    var sliderBtn = e.target.closest('.fas-slider-btn[data-slider-dir]');
+    if (sliderBtn) {
+      e.preventDefault();
+      var wrap = sliderBtn.closest('.fas-slider-wrap');
+      var track = wrap ? wrap.querySelector('.fas-slider-track') : null;
+      if (track) {
+        var dir = parseInt(sliderBtn.getAttribute('data-slider-dir'), 10) || 1;
+        var step = Math.max(260, track.clientWidth * 0.52);
+        track.scrollBy({ left: dir * step, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    // Click slide card to Zoom in Lightbox
+    var zoomCard = e.target.closest('.fas-slide-card[data-zoom-index]');
+    if (zoomCard) {
+      var gWrap = zoomCard.closest('.fas-slider-wrap');
+      if (gWrap) {
+        try {
+          lbImages = JSON.parse(gWrap.getAttribute('data-fas-gallery') || '[]');
+          lbTitle = gWrap.getAttribute('data-fas-title') || 'Fasilitas';
+          lbIndex = parseInt(zoomCard.getAttribute('data-zoom-index'), 10) || 0;
+          renderLightbox();
+        } catch (err) {}
+      }
+      return;
+    }
+
     // 1. Interactive Visi / Misi / Tujuan Tabs
     var vmtBtn = e.target.closest('.vmt-tab-btn[data-vmt-target]');
     if (vmtBtn) {
