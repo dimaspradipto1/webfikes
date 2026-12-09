@@ -10,9 +10,20 @@ use Illuminate\View\View;
 
 class ContactController extends Controller
 {
-    public function index(ContactDataTable $dataTable)
+    public function index(): View
     {
-        return $dataTable->render('pages.contact.index');
+        $contact = Contact::latest('id')->first();
+
+        if (! $contact) {
+            $contact = Contact::create([
+                'no_wa' => '0812-3456-7890',
+                'email' => 'fikes@uis.ac.id',
+                'alamat' => 'Lubuk Baja Kota, Kec. Lubuk Baja, Kota Batam, Kepulauan Riau',
+                'jam_layanan' => "Senin - Jumat: 08.00 - 16.00 WIB\nSabtu: 08.00 - 13.00 WIB",
+            ]);
+        }
+
+        return view('pages.contact.edit', compact('contact'));
     }
 
     public function create(): View
@@ -29,6 +40,7 @@ class ContactController extends Controller
             'no_wa' => $request->no_wa,
             'email' => $request->email,
             'alamat' => $request->alamat,
+            'jam_layanan' => $request->jam_layanan,
         ]);
 
         return redirect()
@@ -50,11 +62,12 @@ class ContactController extends Controller
             'no_wa' => $request->no_wa,
             'email' => $request->email,
             'alamat' => $request->alamat,
+            'jam_layanan' => $request->jam_layanan,
         ]);
 
         return redirect()
             ->route('contact.index')
-            ->with('success', 'Kontak berhasil diperbarui.');
+            ->with('success', 'Pengaturan Kontak berhasil diperbarui.');
     }
 
     public function destroy(Contact $contact): RedirectResponse
