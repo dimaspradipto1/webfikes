@@ -26,6 +26,7 @@ use App\Http\Controllers\BackupController;
 use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\NewsCategoryController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PengumumanAgendaController;
 use App\Http\Controllers\NilaiPerusahaanController;
 use App\Http\Controllers\OrganisasiMahasiswaController;
 use App\Http\Controllers\PartnerController;
@@ -142,6 +143,13 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::put('admin-news-category/{newsCategory}', [NewsCategoryController::class, 'update'])->name('news-category.update');
     Route::post('admin-news-category/{newsCategory}/toggle', [NewsCategoryController::class, 'toggle'])->name('news-category.toggle');
     Route::delete('admin-news-category/{newsCategory}', [NewsCategoryController::class, 'destroy'])->name('news-category.destroy');
+
+    // Pengumuman & Agenda
+    Route::get('admin-pengumuman-agenda', [PengumumanAgendaController::class, 'index'])->name('pengumuman-agenda.index');
+    Route::post('admin-pengumuman-agenda', [PengumumanAgendaController::class, 'store'])->name('pengumuman-agenda.store');
+    Route::put('admin-pengumuman-agenda/{pengumumanAgenda}', [PengumumanAgendaController::class, 'update'])->name('pengumuman-agenda.update');
+    Route::patch('admin-pengumuman-agenda/{pengumumanAgenda}/toggle', [PengumumanAgendaController::class, 'toggle'])->name('pengumuman-agenda.toggle');
+    Route::delete('admin-pengumuman-agenda/{pengumumanAgenda}', [PengumumanAgendaController::class, 'destroy'])->name('pengumuman-agenda.destroy');
     Route::resource('admin-faq', FaqController::class)
         ->parameters(['admin-faq' => 'faq'])
         ->names('faq');

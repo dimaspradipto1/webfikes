@@ -28,6 +28,7 @@ use App\Models\OrganisasiMahasiswa;
 use App\Models\OrganisasiMahasiswaSetting;
 use App\Models\Partner;
 use App\Models\PendampinganAcaraSetting;
+use App\Models\PengumumanAgenda;
 use App\Models\PermintaanRilisSetting;
 use App\Models\PmbSetting;
 use App\Models\Prestasi;
@@ -96,6 +97,15 @@ class FrontendController extends Controller
             ->latest()
             ->take(5)
             ->get();
+
+        try {
+            PengumumanAgenda::ensureDefaults();
+            $pengumumanList = PengumumanAgenda::where('tipe', 'pengumuman')->where('is_active', true)->orderBy('urutan')->latest('id')->take(6)->get();
+            $agendaList = PengumumanAgenda::where('tipe', 'agenda')->where('is_active', true)->orderBy('urutan')->latest('id')->take(6)->get();
+        } catch (\Throwable $e) {
+            $pengumumanList = collect();
+            $agendaList = collect();
+        }
         $faqs = Faq::take(6)->get();
         $galleries = Gallery::where(function ($q) {
             $q->where('kategori', 'universitas')->orWhereNull('kategori');
@@ -149,6 +159,8 @@ class FrontendController extends Controller
             'latestNews',
             'search',
             'announcements',
+            'pengumumanList',
+            'agendaList',
             'faqs',
             'galleries',
             'prestasis',

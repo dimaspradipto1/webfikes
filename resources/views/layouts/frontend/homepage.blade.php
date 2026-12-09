@@ -1445,7 +1445,25 @@
           </div>
 
           <div class="announcement-list">
-            @if(isset($announcements) && $announcements->count() > 0)
+            @if(isset($pengumumanList) && $pengumumanList->count() > 0)
+              @foreach($pengumumanList as $pg)
+                @if(!empty($pg->link_url))
+                  <a href="{{ $pg->link_url }}" class="announcement-card-box">
+                    <div class="announcement-card-title">{{ $pg->judul }}</div>
+                    @if($pg->tanggal_label)
+                      <div class="announcement-card-date">{{ $pg->tanggal_label }}</div>
+                    @endif
+                  </a>
+                @else
+                  <div class="announcement-card-box">
+                    <div class="announcement-card-title">{{ $pg->judul }}</div>
+                    @if($pg->tanggal_label)
+                      <div class="announcement-card-date">{{ $pg->tanggal_label }}</div>
+                    @endif
+                  </div>
+                @endif
+              @endforeach
+            @elseif(isset($announcements) && $announcements->count() > 0)
               @foreach($announcements as $ann)
                 <a href="{{ route('homepage.news.detail', $ann->slug ?? $ann->id) }}" class="announcement-card-box">
                   <div class="announcement-card-title">{{ $ann->title }}</div>
@@ -1474,26 +1492,37 @@
           </div>
 
           <div class="agenda-list">
-            <div class="agenda-row mb-3">
-              <div class="agenda-time-text">20 - 31 Juli 2026:</div>
-              <div class="agenda-badge-card">
-                Pendaftaran Semester Antara
+            @if(isset($agendaList) && $agendaList->count() > 0)
+              @foreach($agendaList as $ag)
+                <div class="agenda-row mb-3">
+                  @if($ag->tanggal_label)
+                    <div class="agenda-time-text">{{ rtrim($ag->tanggal_label, ':') }}:</div>
+                  @endif
+                  @if(!empty($ag->link_url))
+                    <a href="{{ $ag->link_url }}" class="agenda-badge-card d-block text-decoration-none">
+                      {{ $ag->judul }}
+                    </a>
+                  @else
+                    <div class="agenda-badge-card">
+                      {{ $ag->judul }}
+                    </div>
+                  @endif
+                </div>
+              @endforeach
+            @else
+              <div class="agenda-row mb-3">
+                <div class="agenda-time-text">20 - 31 Juli 2026:</div>
+                <div class="agenda-badge-card">Pendaftaran Semester Antara</div>
               </div>
-            </div>
-
-            <div class="agenda-row mb-3">
-              <div class="agenda-time-text">03 - 28 Agustus 2026:</div>
-              <div class="agenda-badge-card">
-                Perkuliahan Semester Antara
+              <div class="agenda-row mb-3">
+                <div class="agenda-time-text">03 - 28 Agustus 2026:</div>
+                <div class="agenda-badge-card">Perkuliahan Semester Antara</div>
               </div>
-            </div>
-
-            <div class="agenda-row mb-3">
-              <div class="agenda-time-text">31 Agustus - 05 September 2026:</div>
-              <div class="agenda-badge-card">
-                Penyerahan Nilai Semester Antara
+              <div class="agenda-row mb-3">
+                <div class="agenda-time-text">31 Agustus - 05 September 2026:</div>
+                <div class="agenda-badge-card">Penyerahan Nilai Semester Antara</div>
               </div>
-            </div>
+            @endif
 
             <div class="mt-3">
               <a href="{{ route('homepage.news', ['category' => 'Pengumuman & Agenda']) }}" class="btn-agenda-pill">
@@ -1517,7 +1546,7 @@
   <div class="container">
     <div class="text-center mb-5" data-aos="fade-up">
       <div class="section-label mx-auto">Jejaring Mitra</div>
-      <h2 class="section-title">Mitra Kerjasama <em>Industri & Rumah Sakit</em></h2>
+      <h2 class="section-title">Mitra Kerjasama</h2>
       <div class="divider-line centered"></div>
       <p class="section-desc mx-auto">
         Fakultas Ilmu Kesehatan bermitra dengan berbagai sektor industri terkemuka dalam penempatan magang klinis, riset, dan rekrutmen lulusan.
