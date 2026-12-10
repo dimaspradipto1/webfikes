@@ -75,9 +75,37 @@
     color: #ffffff;
     padding: 20px 26px;
   }
-  .kal-pill-btn {
-    border: 1px solid #e2e8f0;
+  .kal-pill-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
     background: #ffffff;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(130, 60, 162, 0.22);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .kal-sem-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    background: #ffffff;
+    padding: 4px 6px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 156, 0, 0.55);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .kal-sem-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--uis-purple, #823ca2);
+    padding: 0 8px 0 12px;
+  }
+  .kal-pill-btn {
+    border: none;
+    background: transparent;
     color: #334155;
     font-weight: 700;
     font-size: 13px;
@@ -91,14 +119,18 @@
     gap: 6px;
   }
   .kal-pill-btn:hover {
-    border-color: var(--uis-purple, #823ca2);
     color: var(--uis-purple, #823ca2);
+    background: rgba(130, 60, 162, 0.06);
   }
   .kal-pill-btn.active {
     background: var(--uis-yellow, #ff9c00);
-    border-color: var(--uis-yellow, #ff9c00);
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(255, 156, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(255, 156, 0, 0.32);
+  }
+  .kal-pill-btn.active-primary {
+    background: var(--uis-purple, #823ca2);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(130, 60, 162, 0.28);
   }
   .kal-legend-chip {
     display: inline-flex;
@@ -218,26 +250,36 @@
   <div class="container">
 
     <!-- TOP FILTER BAR -->
+    @php
+      $gasalRange = ($currentKalender?->gasal_mulai && $currentKalender?->gasal_selesai)
+          ? $currentKalender->gasal_mulai->translatedFormat('M') . ' - ' . $currentKalender->gasal_selesai->translatedFormat('M')
+          : 'Agt - Feb';
+      $genapRange = ($currentKalender?->genap_mulai && $currentKalender?->genap_selesai)
+          ? $currentKalender->genap_mulai->translatedFormat('M') . ' - ' . $currentKalender->genap_selesai->translatedFormat('M')
+          : 'Feb - Sept';
+    @endphp
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 kal-no-print">
-      {{-- Tahun Akademik Selector --}}
-      <div class="d-flex flex-wrap align-items-center gap-2">
+      {{-- Left: Tahun Akademik / Program Pill Group --}}
+      <div class="kal-pill-group">
         @foreach($kalenders as $kal)
           <a href="{{ route('homepage.kalender-akademik', ['tahun' => $kal->tahun_akademik]) }}"
-             class="kal-pill-btn {{ $currentKalender && $currentKalender->id === $kal->id ? 'active' : '' }}"
-             style="{{ $currentKalender && $currentKalender->id === $kal->id ? 'background: var(--uis-purple, #823ca2); border-color: var(--uis-purple, #823ca2); color: #fff;' : '' }}">
-            <i class="bi bi-calendar-check"></i> {{ $kal->tahun_akademik }}
+             class="kal-pill-btn {{ $currentKalender && $currentKalender->id === $kal->id ? 'active-primary' : '' }}">
+            <i class="bi bi-mortarboard-fill"></i> {{ $kal->tahun_akademik }}
           </a>
         @endforeach
       </div>
 
-      {{-- Semester Filter & PDF --}}
+      {{-- Right: Unified Semester Segmented Pill Group --}}
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <button type="button" class="kal-pill-btn kal-sem-btn active" data-sem-filter="all">Semua</button>
-        <button type="button" class="kal-pill-btn kal-sem-btn" data-sem-filter="gasal">Semester Gasal</button>
-        <button type="button" class="kal-pill-btn kal-sem-btn" data-sem-filter="genap">Semester Genap</button>
+        <div class="kal-sem-group">
+          <span class="kal-sem-label">Semester:</span>
+          <button type="button" class="kal-pill-btn kal-sem-btn" data-sem-filter="gasal">Gasal ({{ $gasalRange }})</button>
+          <button type="button" class="kal-pill-btn kal-sem-btn" data-sem-filter="genap">Genap ({{ $genapRange }})</button>
+          <button type="button" class="kal-pill-btn kal-sem-btn active" data-sem-filter="all">Setahun</button>
+        </div>
         @if($currentKalender?->pdf_url)
-          <a href="{{ $currentKalender->pdf_url }}" target="_blank" rel="noopener noreferrer" class="kal-pill-btn">
-            <i class="bi bi-file-earmark-pdf-fill text-danger"></i> Unduh PDF
+          <a href="{{ $currentKalender->pdf_url }}" target="_blank" rel="noopener noreferrer" class="kal-pill-group text-decoration-none px-3 py-2 small fw-bold text-danger">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
           </a>
         @endif
       </div>
