@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AkademikController;
+use App\Http\Controllers\KalenderAkademikController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BahasaSettingController;
 use App\Http\Controllers\BannerController;
@@ -186,10 +187,27 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     // Akademik Routes
     Route::prefix('admin-akademik')->name('akademik.')->group(function () {
         Route::get('kurikulum', [AkademikController::class, 'kurikulum'])->name('kurikulum');
-        Route::get('kalender', [AkademikController::class, 'kalender'])->name('kalender');
+        Route::get('kalender', [KalenderAkademikController::class, 'index'])->name('kalender');
         Route::get('pedoman', [AkademikController::class, 'pedoman'])->name('pedoman');
         Route::get('sistem', [AkademikController::class, 'sistem'])->name('sistem');
         Route::put('{tipe}', [AkademikController::class, 'update'])->name('update');
+    });
+
+    // Kalender Akademik Lengkap (Tahun Akademik, Keterangan Warna & Kegiatan)
+    Route::prefix('admin-kalender-akademik')->name('kalender-akademik.')->group(function () {
+        Route::get('tambah', [KalenderAkademikController::class, 'create'])->name('create');
+        Route::post('/', [KalenderAkademikController::class, 'store'])->name('store');
+        Route::get('warna', [KalenderAkademikController::class, 'warna'])->name('warna');
+        Route::post('warna', [KalenderAkademikController::class, 'saveWarna'])->name('save-warna');
+        Route::get('{kalender}/edit', [KalenderAkademikController::class, 'edit'])->name('edit');
+        Route::put('{kalender}', [KalenderAkademikController::class, 'update'])->name('update');
+        Route::patch('{kalender}/toggle', [KalenderAkademikController::class, 'toggleActive'])->name('toggle');
+        Route::patch('{kalender}/default', [KalenderAkademikController::class, 'setDefault'])->name('set-default');
+        Route::delete('{kalender}', [KalenderAkademikController::class, 'destroy'])->name('destroy');
+        Route::get('{kalender}/kegiatan', [KalenderAkademikController::class, 'kegiatan'])->name('kegiatan');
+        Route::post('{kalender}/kegiatan', [KalenderAkademikController::class, 'storeKegiatan'])->name('store-kegiatan');
+        Route::put('kegiatan/{kegiatan}', [KalenderAkademikController::class, 'updateKegiatan'])->name('update-kegiatan');
+        Route::delete('kegiatan/{kegiatan}', [KalenderAkademikController::class, 'destroyKegiatan'])->name('destroy-kegiatan');
     });
 
     Route::resource('milestone', MilestoneController::class);

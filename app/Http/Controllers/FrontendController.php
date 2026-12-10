@@ -16,6 +16,8 @@ use App\Models\Faq;
 use App\Models\Feature;
 use App\Models\Gallery;
 use App\Models\HeroHumas;
+use App\Models\KalenderAkademik;
+use App\Models\KalenderKategori;
 use App\Models\Kurikulum;
 use App\Models\Layanan;
 use App\Models\LayananHumasItem;
@@ -229,18 +231,34 @@ class FrontendController extends Controller
         ));
     }
 
-    public function kalenderAkademik()
+    public function kalenderAkademik(Request $request)
     {
-        $item = Akademik::firstOrCreate(['tipe' => 'kalender'], [
-            'judul' => 'Kalender Akademik Tahun Akademik 2026/2027',
-            'subjudul' => 'Jadwal perkuliahan, registrasi, UTS, UAS, dan kegiatan akademik fakultas.',
-            'deskripsi' => '<p>Kalender Akademik memuat seluruh linimasa kegiatan perkuliahan Semester Ganjil dan Genap, termasuk masa registrasi ulang, pengisian KRS, bimbingan akademik, hingga yudisium dan wisuda.</p>',
-            'link_url' => '',
-            'is_active' => true,
-        ]);
-        $pageTitle = 'Kalender Akademik';
+        KalenderAkademik::ensureDefaults();
 
-        return view('layouts.frontend.akademik', compact('item', 'pageTitle'));
+        $kalenders = KalenderAkademik::where('is_active', true)
+            ->orderByDesc('is_default')
+            ->orderByDesc('tahun_akademik')
+            ->get();
+
+        $selectedTahun = $request->query('tahun');
+        $currentKalender = $selectedTahun
+            ? ($kalenders->firstWhere('tahun_akademik', $selectedTahun) ?? $kalenders->first())
+            : ($kalenders->firstWhere('is_default', true) ?? $kalenders->first());
+
+        $kategoris = KalenderKategori::orderBy('urutan')->orderBy('id')->get();
+        $kegiatans = $currentKalender
+            ? $currentKalender->kegiatans()->with('kategori')->get()
+            : collect();
+
+        $pageTitle = 'Kalender Akademik ' . ($currentKalender?->tahun_akademik ?? '2026/2027');
+
+        return view('layouts.frontend.kalender-akademik', compact(
+            'kalenders',
+            'currentKalender',
+            'kategoris',
+            'kegiatans',
+            'pageTitle'
+        ));
     }
 
     public function pedomanAkademik()

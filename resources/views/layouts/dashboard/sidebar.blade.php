@@ -106,12 +106,12 @@
 
           <!-- 3b. Akademik (Di Bawah Menu Profil) -->
           <li class="nav-item">
-            <a class="nav-link {{ Route::is('akademik.*') ? '' : 'collapsed' }}" data-bs-target="#akademik-nav" data-bs-toggle="collapse" href="#">
+            <a class="nav-link {{ Route::is('akademik.*') || Route::is('kalender-akademik.*') ? '' : 'collapsed' }}" data-bs-target="#akademik-nav" data-bs-toggle="collapse" href="#">
               <i class="bi bi-book-half"></i><span>Akademik</span><i class="bi bi-chevron-down ms-auto"></i>
             </a>
-            <ul id="akademik-nav" class="nav-content collapse {{ Route::is('akademik.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+            <ul id="akademik-nav" class="nav-content collapse {{ Route::is('akademik.*') || Route::is('kalender-akademik.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
               <li>
-                <a href="{{ route('akademik.kalender') }}" class="{{ Route::is('akademik.kalender') ? 'active' : '' }}">
+                <a href="{{ route('akademik.kalender') }}" class="{{ Route::is('akademik.kalender') || Route::is('kalender-akademik.*') ? 'active' : '' }}">
                   <i class="bi bi-circle"></i><span>Kalender Akademik</span>
                 </a>
               </li>
